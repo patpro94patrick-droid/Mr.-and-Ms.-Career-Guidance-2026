@@ -1,0 +1,13 @@
+FIREBASE ROLE SETUP — READ BEFORE PUBLISHING
+
+1. In Firebase Console > Authentication > Users, copy the full UID for each of your five accounts. Never put passwords in this file.
+2. In Realtime Database > Data, create a top-level node named roles. Under roles, create one child for each UID.
+3. For the administrator UID, add: { "role": "admin" }
+4. For judge 1 UID, add: { "role": "judge", "judgeIndex": 0 }
+   Judge 2: judgeIndex 1; Judge 3: judgeIndex 2; Judge 4: judgeIndex 3.
+5. The judgeIndex order must match the four judge names in the Admin page (top to bottom).
+6. Keep the UID role records; do not expose passwords. Only the Firebase Console administrator should edit roles.
+7. Paste the contents of database.rules.json into Realtime Database > Rules and publish them.
+8. Before publishing, replace placeholders in firebase-config.js with your Firebase Web App config.
+
+The roles node is not writable from the website. Assign/reassign roles only in Firebase Console. Public visitors can read leaderboard data. Judges can write only their own judgeIndex score/submission slots. Admin can manage configuration, scores, and visibility.

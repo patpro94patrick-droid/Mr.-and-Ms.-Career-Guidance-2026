@@ -1,0 +1,21 @@
+{
+  "roles": {
+    "ADMIN_UID_FROM_FIREBASE": { "role": "admin" },
+    "JUDGE_1_UID_FROM_FIREBASE": { "role": "judge", "judgeIndex": 0 },
+    "JUDGE_2_UID_FROM_FIREBASE": { "role": "judge", "judgeIndex": 1 },
+    "JUDGE_3_UID_FROM_FIREBASE": { "role": "judge", "judgeIndex": 2 },
+    "JUDGE_4_UID_FROM_FIREBASE": { "role": "judge", "judgeIndex": 3 }
+  },
+  "cfg": {
+    "criteria": [
+      { "name": "Career Attire", "w": 20 },
+      { "name": "Talent", "w": 20 },
+      { "name": "Poise and Projection", "w": 20 },
+      { "name": "Career Awareness", "w": 20 },
+      { "name": "Question and Answer", "w": 20 }
+    ],
+    "judges": [ { "name": "Judge 1" }, { "name": "Judge 2" }, { "name": "Judge 3" }, { "name": "Judge 4" } ],
+    "mr": [], "ms": []
+  },
+  "scores": {}, "sub": {}, "show": true
+}
