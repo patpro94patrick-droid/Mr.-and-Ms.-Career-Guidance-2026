@@ -1,27 +1,28 @@
-CAREER GUIDANCE SEARCH LEADERBOARD — FIREBASE AUTH VERSION
+CAREER GUIDANCE SEARCH — LIVE FIREBASE VERSION
+
+This version has demo/sample mode removed. It does not generate fake contestants or sample scores. The public leaderboard reads live Firebase data. Judges and the administrator sign in through Firebase Email/Password Authentication.
 
 FILES
-- index.html: page structure and Firebase SDKs
-- styles.css / animations.css: visual design and animations
-- app.js: application logic and Firebase Authentication
-- firebase-config.js: Firebase web app configuration (replace placeholders)
+- index.html: app page and Firebase SDKs
+- app.js: live Firebase app logic, login, judge scoring, admin controls
+- styles.css / animations.css: visual styling and animations
 - database.rules.json: role-based Realtime Database rules
-- FIREBASE-ROLE-SETUP.txt: instructions for assigning your five existing accounts
+- FIREBASE-ROLE-SETUP.txt: required account-role and launch instructions
+- firebase-config.example.js: configuration template only
 
-IMPORTANT SECURITY
-Do not put passwords, service-account private keys, or other secrets in this repository. You shared passwords in chat earlier; change those passwords in Firebase Authentication before using this project. The Firebase web config contains public app identifiers and is not a password.
+IMPORTANT: Keep your own already-completed firebase-config.js. This update package intentionally does not include a replacement firebase-config.js, so you do not accidentally overwrite your real Firebase Web App settings with placeholders. Keep firebase-config.js beside index.html in your GitHub repository.
 
-SETUP
-1. In Firebase Authentication, enable Email/Password and create the admin + four judge users (already done in your project).
-2. In Realtime Database > Data, add /roles/{UID} records as described in FIREBASE-ROLE-SETUP.txt. The admin record is {role: admin}; judges have role: judge and judgeIndex 0, 1, 2, 3.
-3. Replace the placeholders in firebase-config.js with the exact web app config. Keep databaseURL as the URL shown in your database.
-4. Publish database.rules.json in Realtime Database > Rules.
-5. Upload all files to the root of your GitHub repository. Keep index.html at the root.
-6. Enable GitHub Pages: Repository > Settings > Pages > Deploy from a branch > main > /(root) > Save.
-7. Open the Pages URL. Admin signs in at #/admin; judges sign in at #/judge.
-8. Admin creates initial setup, then edits the four judge display names to match the judgeIndex order, and adds contestants and criteria.
+DEPLOY
+1. Keep your existing firebase-config.js containing your actual Firebase Web App config.
+2. Upload/replace index.html, app.js, styles.css, animations.css, database.rules.json, and the setup/readme files in the ROOT of your GitHub repository.
+3. In Firebase Authentication, confirm Email/Password is enabled and the admin + four judge users exist.
+4. Follow FIREBASE-ROLE-SETUP.txt to add /roles/{UID} records for all five accounts.
+5. Publish database.rules.json in Realtime Database > Rules.
+6. Open your GitHub Pages URL. Test the public leaderboard, then sign in separately as admin and each judge.
 
-DATABASE PATHS
-/cfg, /scores, /sub, /show, /roles/{uid}. The public leaderboard can read cfg/scores/sub/show. Each signed-in account can read only its own role record. Judges can submit only to their own assigned judgeIndex and cannot resubmit unless admin unlocks their submission. Admin can manage all competition data.
+ROUTES
+- Public: #/
+- Judge sign-in: #/judge
+- Admin sign-in: #/admin
 
-This is a static web app using JavaScript (not Java). The public leaderboard does not require login.
+The app is not ready for event use until the five role records are created, the database rules are published, and sign-in/scoring has been tested with each account.
