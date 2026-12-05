@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedInAs(userId) { return request.auth != null && request.auth.uid == userId; }
+    match /contestant-photos/{userId}/{category}/{contestantId}/{fileName} {
+      allow read: if true;
+      allow write: if signedInAs(userId) && (request.resource == null || (request.resource.size <= 5 * 1024 * 1024 && request.resource.contentType.matches('image/(png|jpeg|webp|gif)')));
+    }
+    match /contestant-documents/{userId}/{category}/{contestantId}/{fileName} {
+      allow read: if signedInAs(userId);
+      allow write: if signedInAs(userId) && (request.resource == null || (request.resource.size <= 10 * 1024 * 1024 && request.resource.contentType.matches('(application/pdf|image/(png|jpeg|webp|gif)|text/plain|application/msword|application/vnd.openxmlformats-officedocument.wordprocessingml.document)')));
+    }
+  }
+}

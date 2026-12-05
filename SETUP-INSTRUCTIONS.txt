@@ -1,0 +1,41 @@
+CAREER GUIDANCE SEARCH LEADERBOARD - UPDATED SETUP
+
+FILES TO REPLACE
+1. Replace app.js in your GitHub repository with this updated app.js.
+2. Keep your existing firebase-config.js and styles.css.
+3. Keep index.html (it loads Firebase Storage SDK) and make sure it still links animations.css.
+4. Add/replace animations.css in the repository root.
+
+FIREBASE STORAGE
+1. In Firebase Console, open Build > Storage and initialize Storage if you have not already.
+2. Open Storage > Rules.
+3. Replace the rules with storage.rules and click Publish.
+4. Profile photos are public-read so the public leaderboard can display them. Contestant documents are private to the admin account that uploaded them.
+
+SCORING CONFIGURATION
+In Admin > Scoring criteria and maximum points, use one line per criterion:
+judge number | criterion name | maximum points
+
+Example:
+1 | Stage Presence | 40
+1 | Career Knowledge | 60
+2 | Communication | 100
+3 | Professional Attire | 50
+4 | Question and Answer | 100
+
+Exactly two criteria must be assigned to Judge 1, and exactly one to each of Judges 2, 3, and 4. Each criterion has its own maximum. The leaderboard percentage is the sum of points earned divided by the sum of the configured maximum points for the criteria scored.
+
+UPLOADS
+- Profile photos: PNG, JPG/JPEG, WEBP, GIF; maximum 5 MB.
+- Optional contestant documents: PDF, PNG, JPG/JPEG, WEBP, GIF, DOC, DOCX, TXT; maximum 10 MB.
+- PDFs/documents are attachments with a view link, not profile pictures.
+
+CONTESTANT REMOVAL
+The permanent Remove button deletes the contestant from configuration and deletes their score/submission records. It cannot be undone. Use Disqualify instead if you only want to hide the contestant temporarily while preserving records.
+
+BACKGROUND ANIMATIONS
+Animations are applied only on the public leaderboard page. They pause when the browser tab is hidden and respect reduced-motion preferences.
+
+IMPORTANT
+Do not make your Realtime Database rules publicly writable. Your existing secure Realtime Database rules must permit the admin to update cfg, scores, and sub, and permit judges to write only their assigned score/submission paths.
+Test with a temporary contestant before using the system for the actual event.

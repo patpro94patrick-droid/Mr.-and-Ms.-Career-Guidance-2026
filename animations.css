@@ -1,44 +1,28 @@
-/* Career Guidance Search Leaderboard — supplemental animations
-   Loaded after styles.css. The main stylesheet already contains the leaderboard's
-   original board-swap, rank-rise/fall, and score-meter keyframes. */
-
-/* Directional leaderboard swap classes */
-.cat.active.swap-right {
-  animation: boardSwapInRight .95s cubic-bezier(.2,.72,.18,1) both;
-}
-.cat.active.swap-left {
-  animation: boardSwapInLeft .95s cubic-bezier(.2,.72,.18,1) both;
-}
-
-/* Subtle update highlight; add class="flash" to an updated item when needed. */
-.flash {
-  animation: leaderboard-flash 1.8s ease-out;
-}
-@keyframes leaderboard-flash {
-  0%, 35% { box-shadow: 0 0 0 4px rgba(214,170,79,.24); }
-  100% { box-shadow: 0 0 0 0 rgba(214,170,79,0); }
-}
-
-/* Score fill width is provided by app.js; it does not animate from zero on refresh. */
-.score-fill {
-  transform: scaleX(1);
-  animation: none;
-  transition: width .45s ease;
-}
-
-/* Respect device accessibility preferences. */
-@media (prefers-reduced-motion: reduce) {
-  .cat.active,
-  .cat.active.swap-right,
-  .cat.active.swap-left,
-  .row.rank-up,
-  .row.rank-down,
-  .lead.rank-up,
-  .lead.rank-down,
-  .score-fill,
-  .flash {
-    animation: none !important;
-    transition: none !important;
-  }
-  .score-fill { transform: scaleX(1) !important; }
-}
+/* Leaderboard-only atmospheric effects. */
+body.leaderboard-page{isolation:isolate}
+body.leaderboard-page>header,body.leaderboard-page>main{position:relative;z-index:1}
+.bg-anim{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+.spotlight{position:absolute;width:60vw;height:60vw;max-width:900px;max-height:900px;border-radius:50%;filter:blur(75px);opacity:.12;will-change:transform;animation:spot-drift 22s ease-in-out infinite alternate}
+.spotlight.teal{background:radial-gradient(circle,rgba(24,205,183,.9),transparent 68%);left:-12vw;top:-18vw;animation-duration:22s}
+.spotlight.orange{background:radial-gradient(circle,rgba(255,145,45,.9),transparent 68%);right:-15vw;top:12vh;animation-duration:28s;animation-delay:-8s}
+.spotlight.red{background:radial-gradient(circle,rgba(220,55,65,.9),transparent 68%);left:28vw;bottom:-35vw;animation-duration:34s;animation-delay:-15s}
+@keyframes spot-drift{0%{transform:translate3d(-4vw,-2vw,0) scale(1)}100%{transform:translate3d(8vw,7vw,0) scale(1.15)}}
+.streaks{position:absolute;inset:0;overflow:hidden}.streak{position:absolute;left:var(--left);bottom:-15%;width:180px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);transform:rotate(-20deg);opacity:0;will-change:transform,opacity;animation:streak-run var(--duration) linear var(--delay) infinite}
+@keyframes streak-run{0%{transform:translate3d(-20vw,25vh,0) rotate(-20deg);opacity:0}45%{opacity:.25}100%{transform:translate3d(85vw,-115vh,0) rotate(-20deg);opacity:0}}
+.embers{position:absolute;inset:0;overflow:hidden}.ember{position:absolute;left:var(--left);bottom:-8px;width:var(--size);height:var(--size);border-radius:50%;opacity:0;will-change:transform,opacity;animation:ember-rise var(--duration) linear var(--delay) infinite}.ember.gold{background:#e8bf62;box-shadow:0 0 8px rgba(232,191,98,.55)}.ember.red{background:#df6250;box-shadow:0 0 8px rgba(223,98,80,.45)}
+@keyframes ember-rise{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.65}75%{opacity:.45}100%{transform:translate3d(var(--drift),-105vh,0);opacity:0}}
+.cat{background-image:radial-gradient(rgba(255,255,255,.055) .8px,transparent .8px);background-size:22px 22px;animation:panel-dots 12s linear infinite}
+@keyframes panel-dots{from{background-position:0 0}to{background-position:22px 22px}}
+.lead{position:relative;isolation:isolate;overflow:visible}.lead>*{position:relative;z-index:1}.lead::before{content:"";position:absolute;z-index:0;inset:-28px -18px;border-radius:50%;filter:blur(28px);opacity:.45;transform:scale(1);pointer-events:none;animation:podium-pulse 4s ease-in-out infinite}
+.cat.mr .lead::before{background:radial-gradient(ellipse,rgba(36,205,184,.45),transparent 70%)}.cat.ms .lead::before{background:radial-gradient(ellipse,rgba(255,151,62,.4),transparent 70%);animation-delay:-1.2s}
+@keyframes podium-pulse{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.12);opacity:.6}}
+.winner-confetti{position:absolute;z-index:5;left:50%;top:40%;width:6px;height:9px;border-radius:1px;background:#e8bf62;pointer-events:none;will-change:transform,opacity;animation:confetti-pop 1.6s ease-out var(--delay) forwards}.winner-confetti:nth-child(3n){background:#fff0b3}.winner-confetti:nth-child(3n+1){background:#d79b38}
+@keyframes confetti-pop{0%{transform:translate(-50%,-50%) rotate(0) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(540deg);opacity:0}}
+body.tab-hidden .bg-anim *,body.tab-hidden .cat{animation-play-state:paused!important}
+@media(max-width:599px){.spotlight{filter:blur(50px)}.streak{width:120px}}
+@media(prefers-reduced-motion:reduce){.streaks,.embers,.winner-confetti{display:none!important}.spotlight{animation:none!important;transform:none!important;opacity:.1}.cat{animation:none!important}.lead::before{animation:none!important;opacity:.4}}
+/* The two visible cards beneath the leader receive their own warm glows. */
+.tbl .row{position:relative;isolation:isolate}.tbl .row>*{position:relative;z-index:1}.tbl .row::before{content:"";position:absolute;z-index:0;inset:3px;border-radius:12px;filter:blur(18px);opacity:.34;pointer-events:none}
+.tbl .row:nth-child(1)::before{background:radial-gradient(ellipse,rgba(255,151,62,.45),transparent 72%)}
+.tbl .row:nth-child(2)::before{background:radial-gradient(ellipse,rgba(220,70,75,.42),transparent 72%)}
+.cat .lead::before{background:radial-gradient(ellipse,rgba(36,205,184,.45),transparent 70%)}
