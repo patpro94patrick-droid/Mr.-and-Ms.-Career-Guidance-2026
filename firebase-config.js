@@ -1,4 +1,5 @@
-const firebaseConfig = {
+
+window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyAXXuEBQqO0uVnWnVZnRItRxJegk0RRUTc",
   authDomain: "career-guidance-leaderboard.firebaseapp.com",
   databaseURL: "https://career-guidance-leaderboard-default-rtdb.firebaseio.com",
