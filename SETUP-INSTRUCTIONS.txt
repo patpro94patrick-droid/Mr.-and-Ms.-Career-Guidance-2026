@@ -40,7 +40,7 @@ Judge index is zero-based. Do not change the order unless the judge accounts are
 - Deploy the folder to GitHub Pages.
 - Open #/admin and sign in as the administrator.
 - If the database has no cfg record, click Create default setup.
-- Configure the four independent scoring cards. Each card must assign exactly two criteria to Judge 1 and one criterion each to Judges 2, 3, and 4.
+- The four independent scoring cards are prefilled with the official criteria, descriptions, and point values from CRITERIA.docx (each award totals 100 points). Review the criteria and maximum-point dropdowns. Each card must assign exactly two criteria to Judge 1 and one criterion each to Judges 2, 3, and 4.
 - Save setup.
 - Add contestants and optionally upload profile photos.
 

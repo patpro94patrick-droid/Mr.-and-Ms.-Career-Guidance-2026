@@ -6,7 +6,23 @@ This update adds four independent scoring configurations:
 3. Ms. Career Guidance — Best in Production Number
 4. Ms. Career Guidance — Best in Professional Wear
 
-Each configuration has five selectable criteria. The administrator chooses each criterion, its assigned judge, and its maximum points. Each award configuration must assign exactly two criteria to Judge 1 and one criterion each to Judges 2, 3, and 4. Judges see only their assigned criteria and score the selected award separately. Scores and submissions are stored independently by contestant, award, and judge.
+Each configuration uses the official criteria and descriptions from CRITERIA.docx. Both awards total 100 points:
+
+BEST IN PRODUCTION NUMBER
+- Dance Performance and Execution — 30 points
+- Stage Presence and Projection — 25 points
+- Candidate Introduction and Delivery — 20 points
+- Deportment and Bearing — 15 points
+- Overall Presentation — 10 points
+
+BEST IN PROFESSIONAL WEAR
+- Accuracy and Relevance of Profession — 25 points
+- Costume and Professional Attire — 25 points
+- Props and Accessories — 15 points
+- Creativity and Presentation — 20 points
+- Bearing, Confidence, and Deportment — 15 points
+
+The administrator can choose the criterion, its assigned judge, and its maximum points in each configuration. The official point values are preselected and can be adjusted from the dropdown. Each award configuration must assign exactly two criteria to Judge 1 and one criterion each to Judges 2, 3, and 4. Judges see the descriptions and only their assigned criteria. Scores and submissions are stored independently by contestant, award, and judge.
 
 The administrator can add contestants, upload or replace profile photos (PNG/JPG/WEBP/GIF, max 5 MB), disqualify/reinstate contestants, and permanently remove contestants and their scoring records. Document upload and attachment features have been removed.
 
@@ -18,6 +34,7 @@ FILES
 - database.rules.json: Realtime Database security rules for the new scoring data structure
 - storage.rules: profile-photo-only Storage rules
 - SETUP-INSTRUCTIONS.txt: deployment and role setup
+- CRITERIA.docx: source document for official judging criteria and point allocations (included as a reference)
 
 IMPORTANT
 The previous app used a single shared criteria list and stored scores under scores/{category}/{contestant}/{judgeIndex}. The updated app stores scores under scores/{category}/{contestant}/{award}/{judgeIndex} and submissions under sub/{category}/{contestant}/{award}/{judgeIndex}. The old score records are not automatically converted because the previous criteria do not map safely to the two new award categories. Keep a backup of your Firebase Realtime Database before applying the update.
