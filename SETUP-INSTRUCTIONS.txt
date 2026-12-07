@@ -1,41 +1,60 @@
-CAREER GUIDANCE SEARCH LEADERBOARD - UPDATED SETUP
+FIREBASE SETUP — UPDATED SCORING SYSTEM
 
-FILES TO REPLACE
-1. Replace app.js in your GitHub repository with this updated app.js.
-2. Keep your existing firebase-config.js and styles.css.
-3. Keep index.html (it loads Firebase Storage SDK) and make sure it still links animations.css.
-4. Add/replace animations.css in the repository root.
+1. Firebase Authentication
+- Enable Email/Password sign-in.
+- Create one administrator account and four judge accounts.
 
-FIREBASE STORAGE
-1. In Firebase Console, open Build > Storage and initialize Storage if you have not already.
-2. Open Storage > Rules.
-3. Replace the rules with storage.rules and click Publish.
-4. Profile photos are public-read so the public leaderboard can display them. Contestant documents are private to the admin account that uploaded them.
+2. Assign account roles in Realtime Database
+Create these records manually in Firebase Realtime Database. Replace each UID with the corresponding Firebase Authentication user UID.
 
-SCORING CONFIGURATION
-In Admin > Scoring criteria and maximum points, use one line per criterion:
-judge number | criterion name | maximum points
+roles
+  ADMIN_UID
+    role: "admin"
+  JUDGE_1_UID
+    role: "judge"
+    judgeIndex: 0
+  JUDGE_2_UID
+    role: "judge"
+    judgeIndex: 1
+  JUDGE_3_UID
+    role: "judge"
+    judgeIndex: 2
+  JUDGE_4_UID
+    role: "judge"
+    judgeIndex: 3
 
-Example:
-1 | Stage Presence | 40
-1 | Career Knowledge | 60
-2 | Communication | 100
-3 | Professional Attire | 50
-4 | Question and Answer | 100
+Judge index is zero-based. Do not change the order unless the judge accounts are intentionally reassigned.
 
-Exactly two criteria must be assigned to Judge 1, and exactly one to each of Judges 2, 3, and 4. Each criterion has its own maximum. The leaderboard percentage is the sum of points earned divided by the sum of the configured maximum points for the criteria scored.
+3. Publish Realtime Database rules
+- Open Realtime Database > Rules.
+- Replace the rules with the contents of database.rules.json.
+- Publish the rules.
 
-UPLOADS
-- Profile photos: PNG, JPG/JPEG, WEBP, GIF; maximum 5 MB.
-- Optional contestant documents: PDF, PNG, JPG/JPEG, WEBP, GIF, DOC, DOCX, TXT; maximum 10 MB.
-- PDFs/documents are attachments with a view link, not profile pictures.
+4. Publish Storage rules
+- Open Storage > Rules.
+- Replace the rules with the contents of storage.rules.
+- Publish the rules.
 
-CONTESTANT REMOVAL
-The permanent Remove button deletes the contestant from configuration and deletes their score/submission records. It cannot be undone. Use Disqualify instead if you only want to hide the contestant temporarily while preserving records.
+5. Configure the app
+- Keep firebase-config.js in the same folder as index.html.
+- Deploy the folder to GitHub Pages.
+- Open #/admin and sign in as the administrator.
+- If the database has no cfg record, click Create default setup.
+- Configure the four independent scoring cards. Each card must assign exactly two criteria to Judge 1 and one criterion each to Judges 2, 3, and 4.
+- Save setup.
+- Add contestants and optionally upload profile photos.
 
-BACKGROUND ANIMATIONS
-Animations are applied only on the public leaderboard page. They pause when the browser tab is hidden and respect reduced-motion preferences.
+6. Test
+- Sign in with each judge account.
+- Select an award and contestant category.
+- Confirm the judge sees only their assigned criteria.
+- Submit a test score and confirm it appears in the matching award leaderboard.
+- Use the admin submission table to unlock a test submission if needed.
 
-IMPORTANT
-Do not make your Realtime Database rules publicly writable. Your existing secure Realtime Database rules must permit the admin to update cfg, scores, and sub, and permit judges to write only their assigned score/submission paths.
-Test with a temporary contestant before using the system for the actual event.
+DATA STRUCTURE
+- Criteria: cfg/scoring/{mr|ms}/{production|professional}
+- Scores: scores/{mr|ms}/{contestantId}/{production|professional}/{judgeIndex}
+- Submissions: sub/{mr|ms}/{contestantId}/{production|professional}/{judgeIndex}
+
+BACKUP NOTE
+Back up the existing Realtime Database before deploying. The older score structure is not migrated automatically; it remains in the database but is not displayed in the new award-specific leaderboards.

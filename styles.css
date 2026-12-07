@@ -267,3 +267,9 @@ nav a{color:#d5deec}nav a.on{color:#f5d77e;border-color:#f5d77e}
 @keyframes rankFall{0%{opacity:.55;transform:translateY(-20px)}55%{opacity:1;transform:translateY(5px)}100%{transform:translateY(0)}}
 .lead.rank-up{animation:rankRise .8s cubic-bezier(.2,.75,.25,1) both}.lead.rank-down{animation:rankFall .8s cubic-bezier(.2,.75,.25,1) both}
 @media(prefers-reduced-motion:reduce){.cat.active.swap-right,.cat.active.swap-left,.row.rank-up,.row.rank-down,.lead.rank-up,.lead.rank-down,.score-fill{animation:none!important}.score-fill{transform:scaleX(1)!important;transition:none!important}}
+
+/* Four independent award-scoring configurations */
+.score-setting{grid-template-columns:1.35fr 1fr .8fr;gap:12px;align-items:end;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.score-setting label{display:block;margin-bottom:6px}
+.scoring-config{min-width:0}
+@media(max-width:800px){.score-setting{grid-template-columns:1fr}}

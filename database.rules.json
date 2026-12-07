@@ -1,11 +1,9 @@
 {
   "rules": {
-    ".read": true,
-    ".write": true,
     "roles": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": true
+        ".write": false
       }
     },
     "cfg": {
@@ -20,23 +18,25 @@
       ".read": true,
       "$category": {
         "$contestant": {
-          "$judgeIndex": {
-            ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (root.child('roles').child(auth.uid).child('role').val() === 'judge' && root.child('roles').child(auth.uid).child('judgeIndex').val() == $judgeIndex && !root.child('sub').child($category).child($contestant).child($judgeIndex).exists()))"
+          "$award": {
+            "$judgeIndex": {
+              ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (root.child('roles').child(auth.uid).child('role').val() === 'judge' && root.child('roles').child(auth.uid).child('judgeIndex').val() == $judgeIndex && !root.child('sub').child($category).child($contestant).child($award).child($judgeIndex).exists()))"
+            }
           }
         }
-      },
-      ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'"
+      }
     },
     "sub": {
       ".read": true,
       "$category": {
         "$contestant": {
-          "$judgeIndex": {
-            ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (root.child('roles').child(auth.uid).child('role').val() === 'judge' && root.child('roles').child(auth.uid).child('judgeIndex').val() == $judgeIndex && !data.exists()))"
+          "$award": {
+            "$judgeIndex": {
+              ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (root.child('roles').child(auth.uid).child('role').val() === 'judge' && root.child('roles').child(auth.uid).child('judgeIndex').val() == $judgeIndex && !data.exists()))"
+            }
           }
         }
-      },
-      ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'"
+      }
     }
   }
 }
