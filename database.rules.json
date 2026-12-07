@@ -18,6 +18,7 @@
       ".read": true,
       "$category": {
         "$contestant": {
+          ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",
           "$award": {
             "$judgeIndex": {
               ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (root.child('roles').child(auth.uid).child('role').val() === 'judge' && root.child('roles').child(auth.uid).child('judgeIndex').val() == $judgeIndex && !root.child('sub').child($category).child($contestant).child($award).child($judgeIndex).exists()))"
@@ -30,6 +31,7 @@
       ".read": true,
       "$category": {
         "$contestant": {
+          ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",
           "$award": {
             "$judgeIndex": {
               ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (root.child('roles').child(auth.uid).child('role').val() === 'judge' && root.child('roles').child(auth.uid).child('judgeIndex').val() == $judgeIndex && !data.exists()))"
