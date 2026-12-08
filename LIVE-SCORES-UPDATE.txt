@@ -1,0 +1,17 @@
+LIVE SCORES AND PROVISIONAL RANKINGS UPDATE
+
+The Admin panel now has an explicit "Live scores and provisional rankings" control.
+
+When enabled:
+- The public leaderboard displays scores and rankings as soon as each judge submits.
+- It does not wait for all four judges to finish.
+- Contestants with at least one submitted judge score are ranked using the submitted scores received so far.
+- Contestants with no submitted scores remain unranked until their first score arrives.
+- Positions can change as more judges submit; the public page labels these standings LIVE / PROVISIONAL.
+- Once every active contestant has all judge submissions, the public page labels the results FINAL.
+
+When disabled, public score totals and rankings are hidden. The Admin can turn the display back on at any time.
+
+This uses the existing Realtime Database `show` setting and its existing admin-only write permission. No new database path or rules change is required. Firebase's existing realtime listeners update the public page automatically.
+
+To apply: replace the files in the online GitHub repository with this project version and publish the update through the repository's normal deployment process.
