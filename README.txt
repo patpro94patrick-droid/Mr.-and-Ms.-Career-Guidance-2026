@@ -55,3 +55,8 @@ ROUTES
 - Admin sign-in: #/admin
 
 The public leaderboard has an award selector so Production Number and Professional Wear standings are displayed separately.
+
+LEADERBOARD TALLY UPDATE
+- The public leaderboard now adds the actual points submitted by judges and compares them against the full configured criteria total, rather than normalizing only against the judges who have submitted so far.
+- Rankings update provisionally as scores arrive and are marked FINAL when all four judges have submitted.
+- If the administrator selects Hide scores, public totals and rankings are intentionally hidden; select Show scores in the Admin panel to display them.
