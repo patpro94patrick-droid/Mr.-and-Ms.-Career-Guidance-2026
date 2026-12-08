@@ -21,3 +21,5 @@ PUBLISH
 GitHub repository > Settings > Pages > Build and deployment > Deploy from a branch > main > /(root) > Save. Wait for deployment and open the Pages URL.
 
 The site uses JavaScript (not Java). Public visitors can view the board. Judges sign in at #/judge and administrators at #/admin. The admin must initialize setup, set four judge display names in index order, and add contestants/criteria.
+IMPORTANT JUDGE PERMISSION FIX
+The database.rules.json in this package compares the judgeIndex as a string because Firebase Realtime Database path keys are strings. Keep judgeIndex values in roles as the numbers 0, 1, 2, and 3 as documented; do not change them to one-based indexes. Publish this updated rules file in Realtime Database > Rules.
