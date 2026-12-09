@@ -17,7 +17,7 @@
     },
     "publicResults": {
       ".read": "root.child('show').val() !== false || (auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin')",
-      ".write": false
+      ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'"
     },
     "privateSubmissions": {
       ".read": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",

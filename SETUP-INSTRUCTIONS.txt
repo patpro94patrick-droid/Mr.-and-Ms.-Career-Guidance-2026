@@ -24,7 +24,7 @@ Replace ADMIN_UID with the admin user's exact Firebase Auth UID.
 The admin role must exist before signing in to the Admin page.
 
 4. DEPLOY THE PROJECT FILES
-- Keep index.html, app.js, styles.css, animations.css, firebase-config.js, database.rules.json, storage.rules, firebase.json, .firebaserc, and the functions folder together in the same folder.
+- Keep index.html, app.js, styles.css, animations.css, firebase-config.js, database.rules.json, storage.rules, firebase.json, .firebaserc, together in the same folder.
 - Confirm firebase-config.js contains the correct Firebase Web App configuration for this project.
 - Deploy the folder to GitHub Pages (see GITHUB-SETUP.txt).
 
@@ -35,20 +35,12 @@ The admin role must exist before signing in to the Admin page.
 - Publish storage.rules.
 - Public visitors can read only the sanitized publicResults path. Raw privateSubmissions are readable only by the administrator and the matching judge. Judges can write only their own first submission in their assigned division. Realtime Database Rules do not provide a child-count method, so completeness (all active candidates and every assigned criterion) is enforced by the app before submission; the rules validate ownership, division, candidate eligibility, criterion assignment, numeric values, and score maximums for every submitted score.
 
-6. DEPLOY THE SECURE SCORE-PUBLISHING CLOUD FUNCTIONS
-- Cloud Functions are required so judges cannot read other judges' raw sheets while the public leaderboard still updates live.
-- Firebase Cloud Functions deployment requires the Firebase project to use the Blaze (pay-as-you-go) plan. Set a billing budget alert before deploying.
-- Install Node.js 20 and the Firebase CLI on your computer.
-- From the project root, run:
-  firebase login
-  firebase use career-guidance-leaderboard
-  cd functions
-  npm install
-  cd ..
-  firebase deploy --only functions
-- The functions recalculate sanitized division leaderboards when a judge submits, a candidate roster changes, judge assignments change, or criterion assignments change. When the admin hides scores, the functions remove public leaderboard data; showing scores rebuilds it.
-- Do not skip this step. Without the functions deployed, private submissions remain protected but the public live leaderboard will not refresh.
-
+6. USE THE FREE SPARK-PLAN SCORE PUBLISHER
+- No Cloud Functions deployment or Blaze billing upgrade is needed.
+- The signed-in administrator dashboard watches privateSubmissions and calculates the public standings in the browser.
+- Keep the Admin dashboard open and signed in on a reliable computer throughout judging. Judges can still submit while it is closed, but publicResults will refresh only when the admin dashboard is reopened.
+- Only the administrator can write publicResults. Public visitors read the sanitized aggregate results; judges cannot read other judges’ raw sheets.
+- This is a browser-based publisher, so it depends on the administrator browser staying connected to Firebase.
 7. INITIALIZE JUDGE ACCOUNTS IN THE ADMIN PAGE
 - Open the deployed site and go to #/admin.
 - Sign in using the admin account.
@@ -71,7 +63,7 @@ The admin role must exist before signing in to the Admin page.
 - Keep candidate numbers unique within each division.
 - Add “ | DISQUALIFIED” at the end of a line to retain a disqualified candidate in the admin list but exclude them from judging.
 - Click “Save candidate lists”.
-- This saves candidate records as maps keyed by IDs and writes active candidate counts used by database validation.
+- This saves candidate records as maps keyed by IDs and writes active candidate counts used by database validation. Do this once before testing judge submissions; the existing trial export currently stores candidates as arrays.
 - The save operation warns if the roster changes because all judge sheets for an affected division must be resubmitted.
 - Admin can disqualify, reinstate, or remove candidates from the Candidate status and removal section. These actions clear the affected division's existing submissions so that the next submissions match the roster.
 
@@ -84,7 +76,7 @@ The admin role must exist before signing in to the Admin page.
 10. JUDGE WORKFLOW
 - Judges sign in at #/judge.
 - A Mr. judge sees only Mr. candidates; an Ms. judge sees only Ms. candidates.
-- Each judge enters their assigned criteria for both awards for every active candidate. All five criteria are visible; fields assigned to the other two judges are read-only.
+- Each judge sees and enters only the criteria assigned to that judge for both awards and every active candidate.
 - The default allocation is two criteria for Judge 1, two for Judge 2, and one for Judge 3 in each award. Admin can change assignments, but must keep that 2 / 2 / 1 distribution. All entered scores must be numeric and between zero and the criterion maximum.
 - The browser keeps an unfinished draft in local browser storage on that device.
 - The single SUBMIT ALL SCORES button is enabled only when every score is complete and valid.
@@ -113,8 +105,8 @@ Before the event, test with all six judge accounts:
 IMPORTANT LIMITATIONS / CONFIGURATION OWNERSHIP
 - Firebase Authentication users must be created manually in the Firebase Console. The static web app does not have server-side Admin SDK privileges and must not create accounts or set arbitrary roles itself.
 - The supplied project ZIP did not include CRITERIA.docx. The criteria and weights were preserved from the constants embedded in the original app.js.
-- Raw judge sheets are private to the administrator and the matching judge. The publicResults path contains only consolidated division standings and Top 5 data; Cloud Functions clear it while scores are hidden.
-- Cloud Functions deployment requires Blaze billing. Real Firebase sign-in, database-rule simulator, Storage, Functions deployment, and GitHub Pages tests require access to your Firebase project and cannot be completed by a local static-code check alone.
+- Raw judge sheets are private to the administrator and the matching judge. The publicResults path contains only consolidated division standings and Top 5 data; the administrator dashboard clears it while scores are hidden.
+- This workflow does not use Cloud Functions and stays on the Spark plan. Real Firebase sign-in, database-rule simulator, Storage, and GitHub Pages tests require access to your Firebase project and cannot be completed by a local static-code check alone.
 
 DATA PATHS
 roles/{uid}

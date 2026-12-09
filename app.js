@@ -34,9 +34,9 @@ if(configOK){
   db.ref('.info/connected').on('value',s=>{const el=$('#conn');if(el){el.textContent=s.val()?'Live':'Offline, reconnecting';el.className=s.val()?'on':'';}});
   const loaded={cfg:false,publicResults:false,show:false};
   const setPart=(k,v)=>{S[k]=v;loaded[k]=true;S.ready=Object.values(loaded).every(Boolean);if(S.ready)render();};
-  db.ref('cfg').on('value',s=>setPart('cfg',s.val()));
+  db.ref('cfg').on('value',s=>{setPart('cfg',s.val());if(isAdmin())publishPublicResults().catch(e=>console.error('Leaderboard rebuild failed:',e));});
   attachPublicResultsListener(setPart);
-  db.ref('show').on('value',s=>{const next=s.val()!==false,changed=next!==S.show;setPart('show',next);if(changed)attachPublicResultsListener(setPart);});
+  db.ref('show').on('value',s=>{const next=s.val()!==false,changed=next!==S.show;setPart('show',next);if(changed)attachPublicResultsListener(setPart);if(isAdmin())publishPublicResults().catch(e=>console.error('Leaderboard visibility refresh failed:',e));});
   auth.onAuthStateChanged(async u=>{
    stopPrivateWatchers();AUTH_USER=u;ROLE=null;DIVISION=null;DIVISION_JUDGE_INDEX=null;S.mySubmission=null;S.submissions={mr:{},ms:{}};
    if(u){try{const r=(await db.ref('roles/'+u.uid).once('value')).val();ROLE=r?.role||null;DIVISION=r?.division||null;DIVISION_JUDGE_INDEX=r?.divisionJudgeIndex===undefined?null:Number(r.divisionJudgeIndex);startPrivateWatchers();attachPublicResultsListener(setPart);}catch(e){message='Unable to read account role: '+e.message;}}
@@ -77,7 +77,7 @@ function startPrivateWatchers(){
  stopPrivateWatchers();
  if(!AUTH_USER||!db)return;
  if(ROLE==='admin'){
-  const ref=db.ref('privateSubmissions'),cb=s=>{S.submissions=s.val()||{mr:{},ms:{}};render();};
+  const ref=db.ref('privateSubmissions'),cb=s=>{S.submissions=s.val()||{mr:{},ms:{}};render();publishPublicResults().catch(e=>{console.error('Leaderboard rebuild failed:',e);message='Scores were saved, but leaderboard publishing failed: '+e.message;render(true);});};
   ref.on('value',cb);privateWatchers.push({ref,cb});
  }else if(ROLE==='judge'&&['mr','ms'].includes(DIVISION)){
   const ref=db.ref(`privateSubmissions/${DIVISION}/${AUTH_USER.uid}`),cb=s=>{S.mySubmission=s.val();render();};
@@ -150,6 +150,62 @@ async function submitAll(){
   console.error('Judge score submission failed:',e);
  }
 }
+// Spark-plan result publishing: the authenticated administrator browser aggregates
+// private judge sheets and writes only the public, derived leaderboard totals.
+let publishingResults=false;
+async function publishPublicResults(){
+ if(!isAdmin()||!db||publishingResults)return;
+ publishingResults=true;
+ try{
+  const cfg=S.cfg||{},showSnap=await db.ref('show').once('value');
+  if(showSnap.val()===false){await db.ref('publicResults').remove();return;}
+  const submissions=S.submissions||{};
+  const output={};
+  for(const c of ['mr','ms']){
+   const people=asList(cfg[c]).filter(p=>!p.disqualified).sort((a,b)=>(Number(a.no)||0)-(Number(b.no)||0));
+   const divisionJudges=asList(cfg.judges).filter(j=>j.division===c&&j.uid);
+   const criteria=cfg.criteria||CRITERIA;
+   const awards={};
+   for(const a of Object.keys(AWARDS)){
+    const rows=[];
+    for(const person of people){
+     let total=0,n=0;
+     for(const judge of divisionJudges){
+      const scoreMap=submissions[c]?.[judge.uid]?.scores?.[person.id]?.[a];
+      if(scoreMap&&Object.keys(scoreMap).length){
+       total+=asList(criteria[a]).reduce((sum,cr,i)=>sum+(Number(scoreMap[i])||0),0);
+       n++;
+      }
+     }
+     if(n)rows.push({id:person.id,no:Number(person.no),name:person.name,photo:person.photo||null,score:total,avg:total,n,judgeCount:n});
+    }
+    rows.sort((a,b)=>b.avg-a.avg||a.no-b.no);
+    let last=null,rank=0;rows.forEach((r,i)=>{const v=Number(r.avg).toFixed(2);if(i===0||v!==last)rank=i+1;r.rank=rank;last=v;});
+    awards[a]={rows};
+   }
+   const combined=[];
+   for(const person of people){
+    let total=0,submitted=0;
+    for(const judge of divisionJudges){
+     const sheet=submissions[c]?.[judge.uid];
+     for(const a of Object.keys(AWARDS)){
+      const scoreMap=sheet?.scores?.[person.id]?.[a];
+      if(scoreMap&&Object.keys(scoreMap).length){
+       total+=asList(criteria[a]).reduce((sum,cr,i)=>sum+(Number(scoreMap[i])||0),0);
+       submitted++;
+      }
+     }
+    }
+    if(submitted)combined.push({id:person.id,no:Number(person.no),name:person.name,photo:person.photo||null,score:total/2,avg:total/2,submitted});
+   }
+   combined.sort((a,b)=>b.score-a.score||a.no-b.no);
+   let last=null,rank=0;combined.forEach((r,i)=>{const v=Number(r.score).toFixed(2);if(i===0||v!==last)rank=i+1;r.rank=rank;last=v;});
+   const cutoff=combined.slice(0,5).at(-1)?.rank;
+   output[c]={awards,top5:cutoff===undefined?[]:combined.filter(x=>x.rank<=cutoff),submittedCount:divisionJudges.filter(j=>!!submissions[c]?.[j.uid]).length,final:divisionJudges.length===3&&divisionJudges.every(j=>!!submissions[c]?.[j.uid]),updatedAt:Date.now()};
+  }
+  await db.ref('publicResults').set(output);
+ }finally{publishingResults=false;}
+}
 function competitionRanks(items){
  let rank=0,previous=null;
  items.forEach((item,index)=>{const score=Number(item.avg).toFixed(2);if(index===0||score!==previous)rank=index+1;item.rank=rank;previous=score;});
@@ -188,7 +244,7 @@ function adminView(){
  const consolidated=['mr','ms'].map(c=>{const rows=adminConsolidated(c),final=judges(c).length===3&&judges(c).every(j=>!!subFor(c)[j.uid]);return `<h3>${CATS[c]} · ${final?'FINAL':'PROVISIONAL'}</h3><div class="table-scroll"><table><tr><th>Candidate</th><th>Production / 100</th><th>Professional / 100</th><th>Combined / 100</th><th>Rank</th><th>Judges submitted</th></tr>${rows.map(x=>`<tr><td>${x.no} · ${esc(x.name)}</td><td>${x.production.toFixed(2)}</td><td>${x.professional.toFixed(2)}</td><td><b>${x.score.toFixed(2)}</b></td><td>${x.rank}</td><td>${x.judgeCount}/3</td></tr>`).join('')||'<tr><td colspan="6">No scores submitted yet.</td></tr>'}</table></div><h4>${c==='mr'?'Mr.':'Ms.'} Top 5</h4>${adminTopFive(c).map(x=>`<div class="row"><span class="rk">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="sc">${x.score.toFixed(2)}</span></div>`).join('')||'<p class="muted">Awaiting scores.</p>'}`;}).join('');
 
  const management=['mr','ms'].map(c=>`<h3>${CATS[c]}</h3>${allCandidates(c).map(p=>`<div class="admin-person ${p.disqualified?'disqualified':''}"><div class="person-info"><b>No. ${p.no} · ${esc(p.name)}</b><div class="${p.disqualified?'status-dq':'status-active'}">${p.disqualified?'DISQUALIFIED':'ACTIVE'}</div></div><div class="person-actions"><label class="muted">Photo <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="replacePhoto('${c}','${p.id}',this.files[0])"></label><button class="ghost" onclick="toggleDQ('${c}','${p.id}',${!p.disqualified})">${p.disqualified?'Reinstate':'Disqualify'}</button><button class="ghost danger" onclick="removeCandidate('${c}','${p.id}')">Remove</button></div></div>`).join('')||'<p class="muted">No candidates.</p>'}`).join('');
- return signedInShell('ADMIN DASHBOARD',`<div class="card"><h3>Public leaderboard visibility</h3><p class="muted">Scores are currently ${S.show?'visible':'hidden'}.</p><button onclick="setVisibility(${!S.show})">${S.show?'Hide scores':'Show scores'}</button></div><div class="card"><h3>Six judge accounts</h3><p class="muted">Create the six users in Firebase Authentication first. Paste each user's UID below. Saving assigns the role and division in Realtime Database.</p>${judgeRows}<button onclick="saveJudges()">Save judge assignments</button><span id="judge-save-msg" class="err"></span></div><div class="grid"><div class="card"><h3>Mr. candidates</h3><label for="admin-mr">One per line: number | full name</label><textarea id="admin-mr">${esc(cand('mr'))}</textarea></div><div class="card"><h3>Ms. candidates</h3><label for="admin-ms">One per line: number | full name</label><textarea id="admin-ms">${esc(cand('ms'))}</textarea></div></div><button onclick="saveCandidates()">Save candidate lists</button><span id="candidate-save-msg" class="err"></span><div class="card"><h3>Candidate status and removal</h3>${management}</div><div class="card"><h3>Consolidated division scores and Top 5</h3>${consolidated}</div><div class="card"><h3>Submission monitoring</h3><p class="muted">A judge submits one complete sheet covering all active candidates and both award categories.</p>${submissions}</div><div class="card"><h3>Criterion-to-judge assignments</h3><p class="muted">Each official criterion is assigned to one judge. The default allocation is 2 criteria to Judge 1, 2 to Judge 2, and 1 to Judge 3 in each award, preserving the original project's additive 100-point tally.</p>${criteriaConfig}<button onclick="saveCriteria()">Save criterion assignments</button><span id="criteria-save-msg" class="err"></span></div><div class="card"><h3>Scoring framework (preserved)</h3>${Object.entries(AWARDS).map(([a,n])=>`<h4>${n}</h4><ul>${criteriaFor(a).map(x=>`<li>${esc(x.name)} — ${x.max} points · Judge ${Number(x.judgeIndex)+1}</li>`).join('')}</ul>`).join('')}</div>`);
+ return signedInShell('ADMIN DASHBOARD',`<div class="card"><h3>Public leaderboard visibility</h3><p class="muted">Scores are currently ${S.show?'visible':'hidden'}.</p><p class="muted">Spark-plan publishing is handled by this administrator dashboard. Keep this tab open and connected during judging so public standings refresh after each submission.</p><button onclick="setVisibility(${!S.show})">${S.show?'Hide scores':'Show scores'}</button></div><div class="card"><h3>Six judge accounts</h3><p class="muted">Create the six users in Firebase Authentication first. Paste each user's UID below. Saving assigns the role and division in Realtime Database.</p>${judgeRows}<button onclick="saveJudges()">Save judge assignments</button><span id="judge-save-msg" class="err"></span></div><div class="grid"><div class="card"><h3>Mr. candidates</h3><label for="admin-mr">One per line: number | full name</label><textarea id="admin-mr">${esc(cand('mr'))}</textarea></div><div class="card"><h3>Ms. candidates</h3><label for="admin-ms">One per line: number | full name</label><textarea id="admin-ms">${esc(cand('ms'))}</textarea></div></div><button onclick="saveCandidates()">Save candidate lists</button><span id="candidate-save-msg" class="err"></span><div class="card"><h3>Candidate status and removal</h3>${management}</div><div class="card"><h3>Consolidated division scores and Top 5</h3>${consolidated}</div><div class="card"><h3>Submission monitoring</h3><p class="muted">A judge submits one complete sheet covering all active candidates and both award categories.</p>${submissions}</div><div class="card"><h3>Criterion-to-judge assignments</h3><p class="muted">Each official criterion is assigned to one judge. The default allocation is 2 criteria to Judge 1, 2 to Judge 2, and 1 to Judge 3 in each award, preserving the original project's additive 100-point tally.</p>${criteriaConfig}<button onclick="saveCriteria()">Save criterion assignments</button><span id="criteria-save-msg" class="err"></span></div><div class="card"><h3>Scoring framework (preserved)</h3>${Object.entries(AWARDS).map(([a,n])=>`<h4>${n}</h4><ul>${criteriaFor(a).map(x=>`<li>${esc(x.name)} — ${x.max} points · Judge ${Number(x.judgeIndex)+1}</li>`).join('')}</ul>`).join('')}</div>`);
 }
 async function saveCriteria(){
  const updated={};

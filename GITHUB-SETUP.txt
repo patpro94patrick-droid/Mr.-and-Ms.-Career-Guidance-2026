@@ -14,10 +14,7 @@ Upload all files from this folder to the root of the GitHub repository:
 - storage.rules
 - firebase.json
 - .firebaserc
-- functions/index.js
-- functions/package.json
 - tests/smoke-test.js
-- tests/functions-test.js
 - TEST-REPORT.txt
 - .gitignore
 - README.txt
@@ -45,15 +42,8 @@ Firebase Console > Realtime Database > Rules > paste database.rules.json > Publi
 7. PUBLISH STORAGE RULES
 Firebase Console > Storage > Rules > paste storage.rules > Publish.
 
-8. DEPLOY CLOUD FUNCTIONS
-Cloud Functions are required for secure private judge submissions plus public aggregate leaderboards. The Firebase project must be on the Blaze (pay-as-you-go) plan. Install Node.js 20 and Firebase CLI, then run from the project root:
-- firebase login
-- firebase use career-guidance-leaderboard
-- cd functions && npm install
-- cd ..
-- firebase deploy --only functions
-Set a billing budget alert before enabling Functions. Do not skip deployment: without the functions, public leaderboards will not refresh from private submissions.
-
+8. KEEP THE ADMIN DASHBOARD OPEN
+This version stays on Firebase Spark and does not use Cloud Functions. Keep the Admin dashboard signed in and open during the event. It reads private submissions and publishes sanitized publicResults. If the tab is closed, submissions remain saved, but the public leaderboard refreshes after the admin dashboard is reopened.
 9. DEPLOY
 GitHub repository > Settings > Pages > Build and deployment:
 - Source: Deploy from a branch
@@ -76,4 +66,4 @@ Open your Pages URL plus #/admin. Sign in as admin.
 - Admin sign-in: #/admin
 
 SECURITY
-The browser app never stores judge passwords. Admin role creation is a one-time Firebase Console task. Judge role records are written by the admin dashboard. Raw privateSubmissions are protected by Realtime Database rules. Cloud Functions publish only sanitized publicResults and clear them when scores are hidden.
+The browser app never stores judge passwords. Admin role creation is a one-time Firebase Console task. Judge role records are written by the admin dashboard. Raw privateSubmissions are protected by Realtime Database rules. The signed-in administrator dashboard publishes only sanitized publicResults and clears them when scores are hidden. Keep that dashboard open during judging; no Cloud Functions or Blaze billing are required.

@@ -45,26 +45,26 @@ FIREBASE DATA STRUCTURE
 - cfg/criteria: official criterion names, descriptions, maximum points, and division-local judge assignment
 - cfg/activeCounts/{mr|ms}: number of eligible candidates in each division
 - privateSubmissions/{division}/{judgeUid}: one complete scoring sheet; readable only by the administrator and that judge
-- publicResults/{division}: sanitized aggregate leaderboard and Top 5 data written by Cloud Functions
-- show: public display visibility toggle; Cloud Functions remove publicResults while scores are hidden. Rules permit publicResults reads only while scores are shown (admins retain access).
+- publicResults/{division}: sanitized aggregate leaderboard and Top 5 data written by the signed-in administrator dashboard (Spark-plan workflow)
+- show: public display visibility toggle; the administrator dashboard removes publicResults while scores are hidden and rebuilds them when shown. Rules permit publicResults reads only while scores are shown (admins retain access).
 
 SECURITY NOTES
 - A judge can create only their own first submission and only under their assigned division. Realtime Database Rules do not expose a child-count method, so the browser enforces complete-sheet submission; rules validate every submitted score and its assigned criterion, range, candidate, and division.
 - A submitted sheet cannot be edited by that judge. The administrator can reopen it by removing that judge's submission node.
 - Realtime Database rules validate division, account ownership, one-time submission, all active candidate entries, both award categories, the assigned criteria for that judge, numeric values, and criterion maximums.
 - Candidate roster or eligibility changes clear the affected division's submissions because every sheet must cover the same active candidate list. The administrator is warned before roster edits; disqualification and removal explicitly clear that division's submissions.
-- The public leaderboard reads only sanitized publicResults. Raw privateSubmissions are readable only by the administrator and the matching judge. A deployed Cloud Function rebuilds publicResults from privateSubmissions and removes publicResults while the admin hides scores.
+- The public leaderboard reads only sanitized publicResults. Raw privateSubmissions are readable only by the administrator and the matching judge. On the free Spark plan, keep the administrator dashboard signed in and open during judging: it watches privateSubmissions and publishes sanitized publicResults from the admin browser. No Cloud Functions or Blaze billing are used.
 - Firebase client configuration is not a secret. Never place account passwords or service-account keys in this project.
 
 ACCOUNT CREATION LIMITATION
-The static browser app does not create Firebase Authentication users. Create the six judge users and the admin user in Firebase Authentication (Email/Password), then use the Admin page to save the six judge UIDs and assign their divisions. Admin account role is assigned once in Realtime Database by the project owner. Deploy the included Cloud Functions to publish publicResults while keeping raw judge sheets private; Functions require the Firebase Blaze plan.
+The static browser app does not create Firebase Authentication users. Create the six judge users and the admin user in Firebase Authentication (Email/Password), then use the Admin page to save the six judge UIDs and assign their divisions. Admin account role is assigned once in Realtime Database by the project owner. Keep the administrator dashboard open during the event so it can publish publicResults from private submissions. This workflow does not require Cloud Functions or Blaze billing.
 
 FILES
 - index.html: app shell and Firebase SDK imports
 - app.js: six-judge scoring, account routing, leaderboards, Top 5, candidate/admin controls
-- functions/index.js: trusted score consolidation and public leaderboard publisher
-- functions/package.json, firebase.json, .firebaserc: Firebase Functions deployment configuration
-- tests/: local smoke tests for the app scoring logic and aggregate publisher
+- The administrator browser performs score consolidation and publishes sanitized public leaderboard results on the Spark plan
+- firebase.json and .firebaserc: Firebase Hosting / Database configuration
+- tests/: local smoke tests for scoring completeness and score validation
 - TEST-REPORT.txt: verified checks and unverified live Firebase tests
 - .gitignore: excludes generated Firebase and Node dependency folders
 - styles.css / animations.css: retained theme plus responsive scoring-sheet styling

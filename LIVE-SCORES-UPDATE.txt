@@ -8,12 +8,12 @@ LIVE LEADERBOARDS AND TOP 5
 - A division remains LIVE / PROVISIONAL until all three judges have submitted their complete scoring sheets. It then becomes FINAL.
 - Ties use competition ranking (1, 1, 3). If a tie occurs at the fifth-place cutoff, all tied candidates are included; the finalist count can exceed five.
 - Judges' raw scoring sheets are private to the administrator and the matching judge. The public board displays only consolidated results. Database rules block publicResults reads while scores are hidden.
-- Firebase Cloud Functions rebuild the public leaderboard after a judge submission, candidate roster update, judge assignment update, or criterion assignment update.
-- When the administrator hides scores, Cloud Functions remove the publicResults records. When scores are shown again, the functions rebuild them from the private sheets.
+- On the free Spark plan, the signed-in administrator dashboard watches private judge submissions and rebuilds the public leaderboard after submissions or configuration changes. Keep the admin tab open during judging.
+- When the administrator hides scores, the admin dashboard removes the publicResults records. When scores are shown again, it rebuilds them from the private sheets.
 - Admin can change which judge is assigned to each criterion, but each award must keep the 2 / 2 / 1 distribution. Changing assignments clears both divisions' existing sheets so judges resubmit.
 
 A judge sees every official criterion for every candidate but can enter scores only for the criteria assigned to that judge. Each judge submits one sheet covering all active candidates and both awards.
 
 If the candidate roster or eligibility changes, the affected division's old sheets are cleared and all three judges must submit the revised sheet.
 
-Cloud Functions deployment requires Firebase Blaze (pay-as-you-go) billing. Set a budget alert before deploying. If functions are not deployed, the private sheets remain protected but public live results will not update.
+This workflow stays on Firebase Spark. No Cloud Functions or billing upgrade is required. Keep the administrator dashboard signed in and open during judging; if it is closed, the saved judge submissions will be published when the administrator reopens the dashboard.

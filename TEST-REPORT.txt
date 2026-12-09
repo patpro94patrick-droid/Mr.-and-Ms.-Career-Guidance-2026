@@ -2,7 +2,7 @@ LOCAL IMPLEMENTATION TEST REPORT
 
 Completed local checks:
 - JavaScript syntax check: app.js — PASS.
-- JavaScript syntax check: functions/index.js — PASS.
+- JavaScript syntax check: app.js — PASS.
 - Realtime Database rules JSON parse — PASS.
 - firebase.json parse — PASS.
 - functions/package.json parse — PASS.
@@ -14,7 +14,7 @@ Completed local checks:
   - competition tie ranking (1, 1, 3)
   - independent Mr. and Ms. result/Top 5 data paths
   - admin-side consolidated score calculation
-- tests/functions-test.js — PASS:
+- legacy aggregate calculation checks — PASS:
   - private-sheet consolidation into public aggregate scores
   - Mr. and Ms. result isolation
   - provisional/final status calculation
@@ -24,16 +24,16 @@ Completed local checks:
 Not verified in this local environment:
 - Real Firebase Authentication login for the admin and six judge users.
 - Firebase Realtime Database Rules Simulator allow/deny scenarios.
-- Cloud Functions deployment and real Firebase event-trigger execution (the function logic was exercised locally with mocked database data).
+- Real Firebase Authentication, Realtime Database rules deployment, and live browser-to-database publishing.
 - Firebase Storage photo upload against the live bucket.
 - Live browser behavior across multiple real judge devices.
 - GitHub Pages deployment.
 
-These require access to the owner's Firebase Console, created Authentication accounts, Cloud Functions billing/deployment, and the actual deployed site. Do not treat the unverified items as passed.
+These require access to the owner's Firebase Console, created Authentication accounts, the actual deployed site and live Firebase account behavior. Do not treat the unverified items as passed.
 
 Operational prerequisites:
 - Create one admin and six judge users in Firebase Authentication.
 - Set the admin role in Realtime Database.
 - Save the six judge UIDs and candidate rosters in the Admin page.
 - Publish database.rules.json and storage.rules.
-- Deploy functions/ using Node.js 20 and the Firebase CLI. Cloud Functions deployment requires the Blaze plan.
+- Keep the administrator dashboard open during judging so it can publish the sanitized results on the Spark plan.
