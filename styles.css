@@ -56,8 +56,8 @@ table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;color:
 .criteria-grid .crit label{display:block;font-weight:700;color:var(--ink);font-size:13px}
 .criteria-grid .crit input{margin-top:8px}
 .criteria-grid .tot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:10px;background:var(--gold-soft);font-weight:700}
-.sheet-status{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:82px;z-index:5}
-.submit-dock{position:sticky;bottom:10px;z-index:8;margin:22px 0;padding:16px;border:1px solid #e8d8b4;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 12px 35px rgba(20,36,61,.16);backdrop-filter:blur(10px)}
+.sheet-status{display:flex;align-items:center;justify-content:space-between;gap:12px;position:static}
+.submit-dock{position:static;margin:22px 0;padding:16px;border:1px solid #e8d8b4;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 12px 35px rgba(20,36,61,.16);backdrop-filter:blur(10px)}
 .submit-dock button{width:100%;font-size:15px;letter-spacing:.04em}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .overall-card{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2)}
@@ -76,7 +76,7 @@ th{background:var(--surface-2);font-weight:700}
 @media(max-width:700px){
  .criteria-grid{grid-template-columns:1fr}
  .criteria-grid .tot{grid-column:auto}
- .sheet-status{top:70px;align-items:flex-start;flex-direction:column}
+ .sheet-status{align-items:flex-start;flex-direction:column}
  .admin-person{align-items:flex-start;flex-direction:column}
  .admin-person .person-actions{width:100%}
  .cols{grid-template-columns:1fr}
@@ -163,8 +163,8 @@ button{font-size:15px;font-weight:900;padding:12px 19px}
 .pill{font-size:13px;font-weight:800}
 .crit label,.criteria-grid .crit label{font-size:15px;font-weight:800}
 .crit input{font-size:20px;font-weight:800}
-.tot{font-size:38px;font-weight:900}
-.tot small{font-size:15px;font-weight:700}
+.tot{font-size:30px;font-weight:900}
+.tot small{font-size:13px;font-weight:700}
 table{font-size:15px;font-weight:600}
 th{font-size:13px;font-weight:900}
 td,th{padding:13px 12px}
