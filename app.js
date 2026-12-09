@@ -24,7 +24,7 @@ const CRITERIA = {
  ]
 };
 let db=null,auth=null,storage=null,AUTH_USER=null,ROLE=null,DIVISION=null,DIVISION_JUDGE_INDEX=null;
-let S={cfg:null,publicResults:{mr:{},ms:{}},submissions:{mr:{},ms:{}},mySubmission:null,show:true,ready:false},message='',boardAward='production';
+let S={cfg:null,judgeTotals:{},submissions:{mr:{},ms:{}},mySubmission:null,show:true,ready:false},message='',boardAward='production';
 let privateWatchers=[],publicResultsRef=null,publicResultsCallback=null,bgBuilt=false;
 const configOK=!!(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&window.FIREBASE_CONFIG.authDomain&&window.FIREBASE_CONFIG.databaseURL&&window.FIREBASE_CONFIG.projectId&&window.FIREBASE_CONFIG.appId);
 if(configOK){
@@ -32,7 +32,7 @@ if(configOK){
   firebase.initializeApp(window.FIREBASE_CONFIG);db=firebase.database();auth=firebase.auth();storage=firebase.storage();
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.warn);
   db.ref('.info/connected').on('value',s=>{const el=$('#conn');if(el){el.textContent=s.val()?'Live':'Offline, reconnecting';el.className=s.val()?'on':'';}});
-  const loaded={cfg:false,publicResults:false,show:false};
+  const loaded={cfg:false,judgeTotals:false,show:false};
   const setPart=(k,v)=>{S[k]=v;loaded[k]=true;S.ready=Object.values(loaded).every(Boolean);if(S.ready)render();};
   db.ref('cfg').on('value',s=>{setPart('cfg',s.val());if(isAdmin())publishPublicResults().catch(e=>console.error('Leaderboard rebuild failed:',e));});
   attachPublicResultsListener(setPart);
@@ -68,9 +68,9 @@ function render(force=false){
 function attachPublicResultsListener(setPart){
  if(!db)return;
  if(publicResultsRef&&publicResultsCallback)publicResultsRef.off('value',publicResultsCallback);
- publicResultsRef=db.ref('publicResults');
- publicResultsCallback=s=>setPart('publicResults',s.val()||{mr:{},ms:{}});
- publicResultsRef.on('value',publicResultsCallback,()=>setPart('publicResults',{mr:{},ms:{}}));
+ publicResultsRef=db.ref('judgeTotals');
+ publicResultsCallback=s=>setPart('judgeTotals',s.val()||{});
+ publicResultsRef.on('value',publicResultsCallback,()=>setPart('judgeTotals',{}));
 }
 function stopPrivateWatchers(){privateWatchers.forEach(x=>x.ref.off('value',x.cb));privateWatchers=[];}
 function startPrivateWatchers(){
@@ -137,8 +137,9 @@ async function submitAll(){
  if(btn){btn.disabled=true;btn.textContent='Submitting…';}
  if(err)err.textContent='Sending your scores securely to the database…';
  const payload={scores:d,submittedAt:firebase.database.ServerValue.TIMESTAMP};
+ const pub={totals:totalsFromScores(d,ps,DIVISION_JUDGE_INDEX),submittedAt:firebase.database.ServerValue.TIMESTAMP};
  try{
-  await db.ref(`privateSubmissions/${DIVISION}/${AUTH_USER.uid}`).set(payload);
+  await db.ref().update({[`privateSubmissions/${DIVISION}/${AUTH_USER.uid}`]:payload,[`judgeTotals/${DIVISION}/${AUTH_USER.uid}`]:pub});
   localStorage.removeItem(draftKey());
   S.mySubmission={scores:d,submittedAt:Date.now()};
   message='Your scoring sheet was submitted successfully.';
@@ -150,65 +151,44 @@ async function submitAll(){
   console.error('Judge score submission failed:',e);
  }
 }
-// Spark-plan result publishing: the authenticated administrator browser aggregates
-// private judge sheets and writes only the public, derived leaderboard totals.
-let publishingResults=false,publishAgain=false;
-async function publishPublicResults(){
- if(!isAdmin()||!db||!S.submissionsLoaded)return;
- if(publishingResults){publishAgain=true;return;} // a run is in progress: run once more afterwards instead of dropping this update
- publishingResults=true;
- try{do{publishAgain=false;await publishOnce();}while(publishAgain);}
- finally{publishingResults=false;}
+// Public standings are computed in every browser from each judge's published subtotals (judgeTotals).
+// A judge's submission writes the private sheet AND these subtotals in one atomic update, so the
+// leaderboard ranks as soon as scores are submitted; no administrator tab is required.
+function totalsFromScores(scores,ps,judgeIdx){
+ const out={};
+ ps.forEach(p=>{out[p.id]={};Object.keys(AWARDS).forEach(a=>{
+  out[p.id][a]=criteriaFor(a).reduce((sum,cr,i)=>Number(cr.judgeIndex)===judgeIdx?sum+(Number(scores?.[p.id]?.[a]?.[i])||0):sum,0);
+ });});
+ return out;
 }
-async function publishOnce(){
- {
-  const cfg=S.cfg||{},showSnap=await db.ref('show').once('value');
-  if(showSnap.val()===false){await db.ref('publicResults').remove();return;}
-  const submissions=S.submissions||{};
-  const output={};
-  for(const c of ['mr','ms']){
-   const people=asList(cfg[c]).filter(p=>!p.disqualified).sort((a,b)=>(Number(a.no)||0)-(Number(b.no)||0));
-   const divisionJudges=asList(cfg.judges).filter(j=>j.division===c&&j.uid);
-   const criteria=cfg.criteria||CRITERIA;
-   const awards={};
-   for(const a of Object.keys(AWARDS)){
-    const rows=[];
-    for(const person of people){
-     let total=0,n=0;
-     for(const judge of divisionJudges){
-      const scoreMap=submissions[c]?.[judge.uid]?.scores?.[person.id]?.[a];
-      if(scoreMap&&Object.keys(scoreMap).length){
-       total+=asList(criteria[a]).reduce((sum,cr,i)=>sum+(Number(scoreMap[i])||0),0);
-       n++;
-      }
-     }
-     if(n)rows.push({id:person.id,no:Number(person.no),name:person.name,photo:person.photo||null,score:total,avg:total,n,judgeCount:n});
-    }
-    rows.sort((a,b)=>b.avg-a.avg||a.no-b.no);
-    let last=null,rank=0;rows.forEach((r,i)=>{const v=Number(r.avg).toFixed(2);if(i===0||v!==last)rank=i+1;r.rank=rank;last=v;});
-    awards[a]={rows};
-   }
-   const combined=[];
-   for(const person of people){
-    let total=0,submitted=0;
-    for(const judge of divisionJudges){
-     const sheet=submissions[c]?.[judge.uid];
-     for(const a of Object.keys(AWARDS)){
-      const scoreMap=sheet?.scores?.[person.id]?.[a];
-      if(scoreMap&&Object.keys(scoreMap).length){
-       total+=asList(criteria[a]).reduce((sum,cr,i)=>sum+(Number(scoreMap[i])||0),0);
-       submitted++;
-      }
-     }
-    }
-    if(submitted)combined.push({id:person.id,no:Number(person.no),name:person.name,photo:person.photo||null,score:total/2,avg:total/2,submitted});
-   }
-   combined.sort((a,b)=>b.score-a.score||a.no-b.no);
-   let last=null,rank=0;combined.forEach((r,i)=>{const v=Number(r.score).toFixed(2);if(i===0||v!==last)rank=i+1;r.rank=rank;last=v;});
-   const cutoff=combined.slice(0,5).at(-1)?.rank;
-   output[c]={awards,top5:cutoff===undefined?[]:combined.filter(x=>x.rank<=cutoff),submittedCount:divisionJudges.filter(j=>!!submissions[c]?.[j.uid]).length,final:divisionJudges.length===3&&divisionJudges.every(j=>!!submissions[c]?.[j.uid]),updatedAt:Date.now()};
+function results(c){
+ const people=candidates(c),js=judges(c).filter(j=>j.uid),tot=S.judgeTotals?.[c]||{};
+ const awards={};
+ for(const a of Object.keys(AWARDS)){
+  const rows=[];
+  people.forEach(p=>{let total=0,n=0;js.forEach(j=>{const v=tot[j.uid]?.totals?.[p.id]?.[a];if(v!==undefined&&v!==null){total+=Number(v)||0;n++;}});
+   if(n)rows.push({id:p.id,no:Number(p.no),name:p.name,photo:p.photo||null,score:total,avg:total,n});});
+  rows.sort((x,y)=>y.avg-x.avg||x.no-y.no);competitionRanks(rows);awards[a]=rows;
+ }
+ const combined=[];
+ people.forEach(p=>{let total=0,submitted=0;js.forEach(j=>Object.keys(AWARDS).forEach(a=>{const v=tot[j.uid]?.totals?.[p.id]?.[a];if(v!==undefined&&v!==null){total+=Number(v)||0;submitted++;}}));
+  if(submitted)combined.push({id:p.id,no:Number(p.no),name:p.name,photo:p.photo||null,score:total/2,avg:total/2,submitted});});
+ combined.sort((x,y)=>y.avg-x.avg||x.no-y.no);competitionRanks(combined);
+ const cutoff=combined.slice(0,5).at(-1)?.rank;
+ return {awards,top5:cutoff===undefined?[]:combined.filter(x=>x.rank<=cutoff),submittedCount:js.filter(j=>!!tot[j.uid]).length,final:js.length===3&&js.every(j=>!!tot[j.uid])};
+}
+// Admin-only safety net: sheets submitted before this update have no public subtotals yet, so create them.
+const backfilled=new Set();
+async function publishPublicResults(){
+ if(!isAdmin()||!db||!S.submissionsLoaded||!S.cfg)return;
+ for(const c of ['mr','ms']){
+  for(const j of judges(c)){
+   const sheet=S.submissions?.[c]?.[j.uid],key=c+'/'+j.uid;
+   if(!sheet||S.judgeTotals?.[c]?.[j.uid]||backfilled.has(key))continue;
+   backfilled.add(key);
+   try{await db.ref('judgeTotals/'+key).set({totals:totalsFromScores(sheet.scores,candidates(c),Number(j.divisionJudgeIndex)),submittedAt:sheet.submittedAt||Date.now()});}
+   catch(e){backfilled.delete(key);console.error('Could not publish subtotals for '+key,e);}
   }
-  await db.ref('publicResults').set(output);
  }
 }
 function competitionRanks(items){
@@ -216,8 +196,8 @@ function competitionRanks(items){
  items.forEach((item,index)=>{const score=Number(item.avg).toFixed(2);if(index===0||score!==previous)rank=index+1;item.rank=rank;previous=score;});
  return items;
 }
-function aggregate(c,a){return S.publicResults?.[c]?.awards?.[a]?.rows||[];}
-function divisionTop5(c){return S.publicResults?.[c]?.top5||[];}
+function aggregate(c,a){return results(c).awards[a]||[];}
+function divisionTop5(c){return results(c).top5;}
 
 function adminConsolidated(c){
  const subs=subFor(c),items=candidates(c).map(p=>{
@@ -234,8 +214,8 @@ function adminTopFive(c){
 function leaderboardView(){
  if(!S.cfg)return `<div class="hero"><h1 class="gold">Mr. and Ms. Career Guidance Search</h1><p>Leaderboard setup is not finished.</p></div>`;
  const cols=['mr','ms'].map(c=>{
-  const r=aggregate(c,boardAward),top=r[0],result=S.publicResults?.[c]||{},complete=!!result.final;
-  return `<section class="cat ${c}"><h2 class="sash">${CATS[c]}</h2><div class="muted">${!S.show?'SCORES HIDDEN BY ADMIN':(complete?'FINAL':'LIVE / PROVISIONAL')+(S.show?' · '+(result.submittedCount||0)+' of 3 judges submitted':'')}</div>${top&&S.show?`<div class="lead">${esc(top.name)} <b>${top.avg.toFixed(2)} / 100</b></div>`:''}<ol class="tbl">${r.map(x=>`<li class="row"><span class="rk">${S.show?x.rank:'—'}</span><span class="nm">${esc(x.name)}<small>No. ${x.no} · ${x.n}/3 judges scored</small></span><span class="sc">${S.show?x.avg.toFixed(2):'Hidden'}</span></li>`).join('')||`<li class="muted">${result.updatedAt?'No scores submitted yet.':'Waiting for the administrator dashboard to publish results. Sign in on the Admin tab and keep it open.'}</li>`}</ol><div class="overall-card"><h3>${c==='mr'?'Mr.':'Ms.'} Top 5</h3><p class="muted">${!S.show?'Hidden by administrator':(complete?'Final selection':'Provisional selection')}</p>${divisionTop5(c).map(x=>`<div class="row"><span class="rk">${x.rank}</span><span class="nm">${esc(x.name)}<small>No. ${x.no} · ${x.submitted}/6 award scores</small></span><span class="sc">${S.show?x.avg.toFixed(2):'Hidden'}</span></div>`).join('')||'<p class="muted">Awaiting scores.</p>'}</div></section>`;
+  const r=aggregate(c,boardAward),top=r[0],result=results(c),complete=!!result.final;
+  return `<section class="cat ${c}"><h2 class="sash">${CATS[c]}</h2><div class="muted">${!S.show?'SCORES HIDDEN BY ADMIN':(complete?'FINAL':'LIVE / PROVISIONAL')+(S.show?' · '+(result.submittedCount||0)+' of 3 judges submitted':'')}</div>${top&&S.show?`<div class="lead">${esc(top.name)} <b>${top.avg.toFixed(2)} / 100</b></div>`:''}<ol class="tbl">${r.map(x=>`<li class="row"><span class="rk">${S.show?x.rank:'—'}</span><span class="nm">${esc(x.name)}<small>No. ${x.no} · ${x.n}/3 judges scored</small></span><span class="sc">${S.show?x.avg.toFixed(2):'Hidden'}</span></li>`).join('')||'<li class="muted">No scores submitted yet.</li>'}</ol><div class="overall-card"><h3>${c==='mr'?'Mr.':'Ms.'} Top 5</h3><p class="muted">${!S.show?'Hidden by administrator':(complete?'Final selection':'Provisional selection')}</p>${divisionTop5(c).map(x=>`<div class="row"><span class="rk">${x.rank}</span><span class="nm">${esc(x.name)}<small>No. ${x.no} · ${x.submitted}/6 award scores</small></span><span class="sc">${S.show?x.avg.toFixed(2):'Hidden'}</span></div>`).join('')||'<p class="muted">Awaiting scores.</p>'}</div></section>`;
  }).join('');
  return `<div class="hero"><h1 class="gold">Mr. and Ms. Career Guidance Search</h1><p>Official live standings</p><div style="max-width:420px;margin:16px auto;text-align:left"><label for="board-award">Award category</label><select id="board-award" onchange="boardAward=this.value;render(true)">${Object.entries(AWARDS).map(([k,v])=>`<option value="${k}" ${boardAward===k?'selected':''}>${v}</option>`).join('')}</select></div><p class="muted">${S.show?'Scores update as judges submit. Rankings are provisional until all three judges in each division submit.':'The administrator has hidden score totals and rankings.'}</p></div><div class="cols">${cols}</div>`;
 }
@@ -259,7 +239,7 @@ async function saveCriteria(){
   if(counts[0]!==2||counts[1]!==2||counts[2]!==1){$('#criteria-save-msg').textContent='Each award must assign exactly two criteria to Judge 1, two to Judge 2, and one to Judge 3.';return;}
  }
  if(!confirm('Changing criterion assignments clears all six judge submissions so each judge can resubmit under the new assignments. Continue?'))return;
- try{await db.ref().update({'cfg/criteria':updated,'privateSubmissions/mr':null,'privateSubmissions/ms':null});render(true);$('#criteria-save-msg').className='done';$('#criteria-save-msg').textContent='Criterion assignments saved. All judges must submit new sheets.';}
+ try{await db.ref().update({'cfg/criteria':updated,'privateSubmissions/mr':null,'privateSubmissions/ms':null,'judgeTotals/mr':null,'judgeTotals/ms':null});render(true);$('#criteria-save-msg').className='done';$('#criteria-save-msg').textContent='Criterion assignments saved. All judges must submit new sheets.';}
  catch(e){$('#criteria-save-msg').textContent='Could not save assignments: '+e.message;}
 }
 async function saveJudges(){
@@ -279,13 +259,13 @@ async function saveCandidates(){
  updates['cfg/criteria']=S.cfg?.criteria||CRITERIA;
  const changed=['mr','ms'].filter(c=>JSON.stringify(allCandidates(c))!==JSON.stringify(asList(updates['cfg/'+c])));
  if(changed.length&&!confirm('Changing the candidate roster invalidates complete scoring sheets in: '+changed.map(c=>CATS[c]).join(', ')+'. Those judges will need to submit again. Continue?'))return;
- changed.forEach(c=>updates['privateSubmissions/'+c]=null);
+ changed.forEach(c=>{updates['privateSubmissions/'+c]=null;updates['judgeTotals/'+c]=null;});
  try{await db.ref().update(updates);await Promise.all(removedPhotos.map(path=>storage.ref(path).delete().catch(()=>{})));render(true);$('#candidate-save-msg').className='done';$('#candidate-save-msg').textContent='Candidate lists saved.';}
  catch(e){$('#candidate-save-msg').textContent='Save failed: '+e.message;}
 }
 async function replacePhoto(c,id,file){if(!isAdmin()||!file)return;const p=allCandidates(c).find(x=>x.id===id);if(!p)return;if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>5*1024*1024){alert('Choose PNG, JPG, WEBP, or GIF up to 5 MB.');return;}try{const path=`contestant-photos/${AUTH_USER.uid}/${c}/${id}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`,ref=storage.ref(path);await ref.put(file,{contentType:file.type});const url=await ref.getDownloadURL();await db.ref(`cfg/${c}/${id}`).update({photo:url,photoPath:path});if(p.photoPath)await storage.ref(p.photoPath).delete().catch(()=>{});render(true);alert('Candidate photo updated.');}catch(e){alert('Photo upload failed: '+e.message);}}
-async function reopen(c,uid){if(!isAdmin()||!confirm('Reopen this judge’s entire scoring sheet? They will be able to submit a replacement sheet.'))return;try{await db.ref(`privateSubmissions/${c}/${uid}`).remove();render(true);alert('Submission reopened.');}catch(e){alert('Could not reopen: '+e.message);}}
-async function toggleDQ(c,id,value){if(!isAdmin())return;const p=allCandidates(c).find(x=>x.id===id);if(!p)return;if(!confirm(`${value?'Disqualify':'Reinstate'} ${p.name}? This will reopen the division scoring process by clearing all three judge submissions.`))return;try{const map=Object.fromEntries(allCandidates(c).map(x=>[x.id,{...x,disqualified:x.id===id?!!value:!!x.disqualified}]));await db.ref().update({['cfg/'+c]:map,['cfg/activeCounts/'+c]:Object.values(map).filter(x=>!x.disqualified).length,['privateSubmissions/'+c]:null});render(true);}catch(e){alert('Could not update candidate: '+e.message);}}
-async function removeCandidate(c,id){if(!isAdmin())return;const p=allCandidates(c).find(x=>x.id===id);if(!p||!confirm(`Permanently remove ${p.name}? This will also clear all three judges’ complete submissions for ${CATS[c]}, which must be resubmitted.`))return;try{const updates={};const remaining=allCandidates(c).filter(x=>x.id!==id);updates[`cfg/${c}`]=Object.fromEntries(remaining.map(x=>[x.id,x]));updates[`cfg/activeCounts/${c}`]=remaining.filter(x=>!x.disqualified).length;updates[`privateSubmissions/${c}`]=null;/* Existing submissions are whole-division sheets; require reopening and resubmission after roster changes. */await db.ref().update(updates);if(p.photoPath)await storage.ref(p.photoPath).delete().catch(()=>{});render(true);alert('Candidate removed. All judges in this division must submit updated complete sheets.');}catch(e){alert('Could not remove candidate: '+e.message);}}
+async function reopen(c,uid){if(!isAdmin()||!confirm('Reopen this judge’s entire scoring sheet? They will be able to submit a replacement sheet.'))return;try{await db.ref().update({[`privateSubmissions/${c}/${uid}`]:null,[`judgeTotals/${c}/${uid}`]:null});render(true);alert('Submission reopened.');}catch(e){alert('Could not reopen: '+e.message);}}
+async function toggleDQ(c,id,value){if(!isAdmin())return;const p=allCandidates(c).find(x=>x.id===id);if(!p)return;if(!confirm(`${value?'Disqualify':'Reinstate'} ${p.name}? This will reopen the division scoring process by clearing all three judge submissions.`))return;try{const map=Object.fromEntries(allCandidates(c).map(x=>[x.id,{...x,disqualified:x.id===id?!!value:!!x.disqualified}]));await db.ref().update({['cfg/'+c]:map,['cfg/activeCounts/'+c]:Object.values(map).filter(x=>!x.disqualified).length,['privateSubmissions/'+c]:null,['judgeTotals/'+c]:null});render(true);}catch(e){alert('Could not update candidate: '+e.message);}}
+async function removeCandidate(c,id){if(!isAdmin())return;const p=allCandidates(c).find(x=>x.id===id);if(!p||!confirm(`Permanently remove ${p.name}? This will also clear all three judges’ complete submissions for ${CATS[c]}, which must be resubmitted.`))return;try{const updates={};const remaining=allCandidates(c).filter(x=>x.id!==id);updates[`cfg/${c}`]=Object.fromEntries(remaining.map(x=>[x.id,x]));updates[`cfg/activeCounts/${c}`]=remaining.filter(x=>!x.disqualified).length;updates[`privateSubmissions/${c}`]=null;updates[`judgeTotals/${c}`]=null;/* Existing submissions are whole-division sheets; require reopening and resubmission after roster changes. */await db.ref().update(updates);if(p.photoPath)await storage.ref(p.photoPath).delete().catch(()=>{});render(true);alert('Candidate removed. All judges in this division must submit updated complete sheets.');}catch(e){alert('Could not remove candidate: '+e.message);}}
 async function setVisibility(value){if(!isAdmin())return;try{await db.ref('show').set(!!value);render(true);}catch(e){alert('Could not update visibility: '+e.message);}}
 function addCandidate(c,no,name){return {id:'c'+no,no:Number(no),name};}
