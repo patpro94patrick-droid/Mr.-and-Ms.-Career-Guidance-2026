@@ -33,7 +33,7 @@ The admin role must exist before signing in to the Admin page.
 - Replace the rules with database.rules.json and publish.
 - Open Firebase Storage > Rules.
 - Publish storage.rules.
-- Public visitors can read only the sanitized publicResults path. Raw privateSubmissions are readable only by the administrator and the matching judge. Judges can write only their own first submission in their assigned division.
+- Public visitors can read only the sanitized publicResults path. Raw privateSubmissions are readable only by the administrator and the matching judge. Judges can write only their own first submission in their assigned division. Realtime Database Rules do not provide a child-count method, so completeness (all active candidates and every assigned criterion) is enforced by the app before submission; the rules validate ownership, division, candidate eligibility, criterion assignment, numeric values, and score maximums for every submitted score.
 
 6. DEPLOY THE SECURE SCORE-PUBLISHING CLOUD FUNCTIONS
 - Cloud Functions are required so judges cannot read other judges' raw sheets while the public leaderboard still updates live.
@@ -52,7 +52,7 @@ The admin role must exist before signing in to the Admin page.
 7. INITIALIZE JUDGE ACCOUNTS IN THE ADMIN PAGE
 - Open the deployed site and go to #/admin.
 - Sign in using the admin account.
-- In “Six judge accounts”, enter the display name and exact Firebase Auth UID for each row.
+- In “Six judge accounts”, the six supplied Firebase Auth UIDs are pre-filled in order. Verify each row matches the intended judge, then click “Save judge assignments”. You may edit the display names before saving.
 - Rows 1–3 are assigned to Mr. Career Guidance.
 - Rows 4–6 are assigned to Ms. Career Guidance.
 - Click “Save judge assignments”.

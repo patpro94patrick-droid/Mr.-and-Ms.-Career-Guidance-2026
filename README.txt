@@ -49,7 +49,7 @@ FIREBASE DATA STRUCTURE
 - show: public display visibility toggle; Cloud Functions remove publicResults while scores are hidden. Rules permit publicResults reads only while scores are shown (admins retain access).
 
 SECURITY NOTES
-- A judge can create only their own first submission and only under their assigned division.
+- A judge can create only their own first submission and only under their assigned division. Realtime Database Rules do not expose a child-count method, so the browser enforces complete-sheet submission; rules validate every submitted score and its assigned criterion, range, candidate, and division.
 - A submitted sheet cannot be edited by that judge. The administrator can reopen it by removing that judge's submission node.
 - Realtime Database rules validate division, account ownership, one-time submission, all active candidate entries, both award categories, the assigned criteria for that judge, numeric values, and criterion maximums.
 - Candidate roster or eligibility changes clear the affected division's submissions because every sheet must cover the same active candidate list. The administrator is warned before roster edits; disqualification and removal explicitly clear that division's submissions.
@@ -82,3 +82,6 @@ ROUTES
 
 BACKUP AND MIGRATION
 Back up the Realtime Database before deploying. The old project used four judge indexes and per-candidate score/submission nodes. The new project uses six division-specific judge roles and one submission node per judge. Old score records are not automatically converted because their four-judge criterion assignments do not map safely to the new three-judge-per-division scoring method. Keep the backup for historical reference.
+
+JUDGE UID CONFIGURATION
+The Admin dashboard pre-fills the six Firebase Authentication UIDs supplied for this project, in the order Judge 1 through Judge 6. Verify the mapping and click Save judge assignments to write the role records to Realtime Database. The first three judges are assigned to Mr. Career Guidance; the last three are assigned to Ms. Career Guidance.

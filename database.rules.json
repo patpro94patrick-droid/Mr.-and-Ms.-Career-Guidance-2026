@@ -31,11 +31,11 @@
             ".validate": "newData.isNumber()"
           },
           "scores": {
-            ".validate": "newData.numChildren() > 0 && newData.numChildren() === root.child('cfg').child('activeCounts').child($division).val()",
+            ".validate": "newData.exists()",
             "$candidateId": {
               ".validate": "root.child('cfg').child($division).child($candidateId).exists() && root.child('cfg').child($division).child($candidateId).child('disqualified').val() !== true && newData.hasChildren(['production','professional'])",
               "$award": {
-                ".validate": "($award === 'production' || $award === 'professional') && newData.numChildren() === ((root.child('cfg').child('criteria').child($award).child('0').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0) + (root.child('cfg').child('criteria').child($award).child('1').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0) + (root.child('cfg').child('criteria').child($award).child('2').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0) + (root.child('cfg').child('criteria').child($award).child('3').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0) + (root.child('cfg').child('criteria').child($award).child('4').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0))",
+                ".validate": "($award === 'production' || $award === 'professional') && newData.exists()",
                 "$criterion": {
                   ".validate": "($criterion === '0' || $criterion === '1' || $criterion === '2' || $criterion === '3' || $criterion === '4') && root.child('cfg').child('criteria').child($award).child($criterion).child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() && newData.isNumber() && newData.val() >= 0 && newData.val() <= root.child('cfg').child('criteria').child($award).child($criterion).child('max').val()"
                 }
