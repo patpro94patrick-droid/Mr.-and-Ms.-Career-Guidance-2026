@@ -129,14 +129,26 @@ function editScore(id,a,i,v){
  if(btn)btn.disabled=!complete;
 }
 async function submitAll(){
- const ps=candidates(DIVISION),d=getDraft(),err=$('#sheet-error'),btn=$('#submit-all');
+ const ps=candidates(DIVISION),d=sanitizeDraft(getDraft(),candidates(DIVISION)),err=$('#sheet-error'),btn=$('#submit-all');
  if(!isJudge()||S.mySubmission)return;
- if(!sheetComplete(d,ps)){if(err)err.textContent='Every criterion for every active candidate must contain a valid score.';return;}
+ if(!ps.length){if(err)err.textContent='There are no active candidates to submit scores for.';return;}
+ if(!sheetComplete(d,ps)){if(err)err.textContent='Submission blocked: enter a valid score for every criterion assigned to you for every active candidate.';return;}
  if(!confirm('Submit your COMPLETE scoring sheet for all candidates and both awards? This cannot be undone by you.'))return;
- btn.disabled=true;btn.textContent='Submitting…';
+ if(btn){btn.disabled=true;btn.textContent='Submitting…';}
+ if(err)err.textContent='Sending your scores securely to the database…';
  const payload={scores:d,submittedAt:firebase.database.ServerValue.TIMESTAMP};
- try{await db.ref(`privateSubmissions/${DIVISION}/${AUTH_USER.uid}`).set(payload);localStorage.removeItem(draftKey());render(true);}
- catch(e){btn.disabled=false;btn.textContent='SUBMIT ALL SCORES';if(err)err.textContent='Submission failed: '+e.message;}
+ try{
+  await db.ref(`privateSubmissions/${DIVISION}/${AUTH_USER.uid}`).set(payload);
+  localStorage.removeItem(draftKey());
+  S.mySubmission={scores:d,submittedAt:Date.now()};
+  message='Your scoring sheet was submitted successfully.';
+  render(true);
+ }catch(e){
+  const detail=e?.message||String(e);
+  if(btn){btn.disabled=false;btn.textContent='SUBMIT ALL SCORES';}
+  if(err)err.textContent=`Submission failed (${e?.code||'unknown error'}): ${detail}. Check Firebase Database Rules and confirm your judge role/UID assignment.`;
+  console.error('Judge score submission failed:',e);
+ }
 }
 function competitionRanks(items){
  let rank=0,previous=null;
