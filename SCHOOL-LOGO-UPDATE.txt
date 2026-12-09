@@ -1,0 +1,7 @@
+OFFICIAL SCHOOL LOGO UPDATE
+
+The supplied Manolo Fortich National High School seal is now used in the website header
+and as the browser tab favicon. The original image is stored at assets/mfnhs-logo.webp.
+
+The rest of the website's current theme and functionality are preserved from the
+New Palette Glassmorphism version. Replace the repository files with this ZIP's contents.

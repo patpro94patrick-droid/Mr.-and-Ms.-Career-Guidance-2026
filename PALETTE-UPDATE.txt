@@ -1,0 +1,16 @@
+COLOR PALETTE UPDATE
+
+Applied the five colors from the supplied reference:
+- bad things to you: #4B3C54 (plum)
+- Lip Stick Stain: #AA3C92 (magenta)
+- New Fruit: #E86F64 (coral)
+- yellow mellows: #DEC26E (soft yellow)
+- teki typewriter: #D5E279 (lime)
+
+The update changes the visual theme only. Existing Firebase configuration, database rules,
+judge assignments, score calculations, candidate data, submission flow, crown animation,
+and spreadsheet export code are preserved from the supplied three-candidates-per-row ZIP.
+
+Replace the existing website files in the GitHub repository with this ZIP's contents.
+Test the public leaderboard, judge scoring, successful submission animation, and admin
+spreadsheet export after deployment.

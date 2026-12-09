@@ -18,3 +18,9 @@ IMPORTANT
 - Export includes saved scores currently available in Realtime Database. It cannot recover scores that were never submitted or saved.
 - The XLSX library is loaded from jsDelivr, so the admin device needs internet access when generating the workbook.
 - Keep the existing Firebase configuration and database rules. This update does not require a database reset or a rules change.
+
+
+TYPOGRAPHY UPDATE
+- Increased font sizes across the public leaderboard, Top 5, award rankings, dropdown, judge scoring, and admin panel.
+- Increased font weights for stronger readability while retaining the existing visual theme and layout.
+- No scoring logic, Firebase configuration, database rules, or ranking calculations were changed.

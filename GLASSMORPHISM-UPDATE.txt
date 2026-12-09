@@ -1,0 +1,7 @@
+GLASSMORPHISM + INTERACTIVE UI UPDATE
+
+This update adds a dark navy glassmorphism visual theme, translucent blurred panels, gold accents, hover/focus states, responsive navigation, and subtle entrance/micro-interactions.
+
+The update is CSS-only. It does not intentionally change Firebase configuration, database rules, scoring logic, judge assignments, leaderboard calculations, or Excel export logic.
+
+Deploy by replacing the existing project files in your GitHub repository with the contents of this ZIP, then commit and push. Test login, score submission, leaderboard refresh, and the admin Excel backup after deployment.

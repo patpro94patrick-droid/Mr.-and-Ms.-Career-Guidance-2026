@@ -129,6 +129,7 @@ async function submitAll(){
   S.mySubmission={scores:d,submittedAt:Date.now()};
   message='Your scoring sheet was submitted successfully.';
   render(true);
+  launchCrownCelebration();
  }catch(e){
   const detail=e?.message||String(e);
   if(btn){btn.disabled=false;btn.textContent='SUBMIT ALL SCORES';}
@@ -136,6 +137,18 @@ async function submitAll(){
   console.error('Judge score submission failed:',e);
  }
 }
+// Celebratory confirmation after a successful, database-acknowledged judge submission.
+// The animation is decorative; the score write completes before it is launched.
+function launchCrownCelebration(){
+ const old=document.getElementById('submission-crown-celebration');if(old)old.remove();
+ const overlay=document.createElement('div');overlay.id='submission-crown-celebration';overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');
+ overlay.innerHTML=`<div class="crown-stage"><div class="crown-orbit"></div><div class="crown-3d" aria-hidden="true">♛</div><div class="crown-burst"></div><div class="crown-message"><strong>SUBMISSION COMPLETE</strong><span>Your scores have been securely submitted.</span></div></div>`;
+ document.body.appendChild(overlay);
+ window.setTimeout(()=>{overlay.classList.add('crown-explode');},1450);
+ window.setTimeout(()=>{overlay.classList.add('crown-fade');},2650);
+ window.setTimeout(()=>{overlay.remove();location.hash='/';},3250);
+}
+
 // Spark-plan result publishing: the authenticated administrator browser aggregates
 // private judge sheets and writes only the public, derived leaderboard totals.
 let publishingResults=false,publishRequested=false;
