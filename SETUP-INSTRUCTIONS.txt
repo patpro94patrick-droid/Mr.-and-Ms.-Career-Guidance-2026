@@ -1,6 +1,6 @@
 FIREBASE SETUP — MR. AND MS. CAREER GUIDANCE 2026
 
-IMPORTANT: Back up the existing Realtime Database before making changes. This update changes the scoring data model.
+IMPORTANT: Back up the existing Realtime Database before making changes. Keep the same Firebase project and Realtime Database instance; this package is designed to rebuild its data structure and rules, not create a new database.
 
 1. AUTHENTICATION
 - Open Firebase Console > Authentication > Sign-in method.
@@ -24,8 +24,8 @@ Replace ADMIN_UID with the admin user's exact Firebase Auth UID.
 The admin role must exist before signing in to the Admin page.
 
 4. DEPLOY THE PROJECT FILES
-- Keep index.html, app.js, styles.css, animations.css, firebase-config.js, database.rules.json, storage.rules, firebase.json, .firebaserc, together in the same folder.
-- Confirm firebase-config.js contains the correct Firebase Web App configuration for this project.
+- Keep index.html, app.js, styles.css, animations.css, firebase-config.js, database.rules.json, storage.rules, and firebase.json together in the same folder. (firebase.json is optional when deploying only through GitHub Pages.)
+- Keep the existing firebase-config.js for the same Firebase project. Its databaseURL must point to the Realtime Database instance you are keeping; do not replace it with a new project configuration.
 - Deploy the folder to GitHub Pages (see GITHUB-SETUP.txt).
 
 5. PUBLISH SECURITY RULES
@@ -33,7 +33,7 @@ The admin role must exist before signing in to the Admin page.
 - Replace the rules with database.rules.json and publish.
 - Open Firebase Storage > Rules.
 - Publish storage.rules.
-- Public visitors can read only the sanitized publicResults path. Raw privateSubmissions are readable only by the administrator and the matching judge. Judges can write only their own first submission in their assigned division. Realtime Database Rules do not provide a child-count method, so completeness (all active candidates and every assigned criterion) is enforced by the app before submission; the rules validate ownership, division, candidate eligibility, criterion assignment, numeric values, and score maximums for every submitted score.
+- Public visitors can read only the sanitized publicResults path while scores are visible. Raw privateSubmissions are readable only by the administrator and the matching judge. Judges can create only their own first submission in their assigned division. The submission-level validation belongs at privateSubmissions/{division}/{judgeUid}; do not move it to the division parent. Realtime Database Rules do not provide a child-count method, so the app checks that every active candidate and assigned criterion is complete before submission. The rules independently validate ownership, division, candidate eligibility, criterion assignment, numeric values, and score maximums for each submitted score.
 
 6. USE THE FREE SPARK-PLAN SCORE PUBLISHER
 - No Cloud Functions deployment or Blaze billing upgrade is needed.
@@ -44,7 +44,7 @@ The admin role must exist before signing in to the Admin page.
 7. INITIALIZE JUDGE ACCOUNTS IN THE ADMIN PAGE
 - Open the deployed site and go to #/admin.
 - Sign in using the admin account.
-- In “Six judge accounts”, the six supplied Firebase Auth UIDs are pre-filled in order. Verify each row matches the intended judge, then click “Save judge assignments”. You may edit the display names before saving.
+- In “Six judge accounts”, all six Firebase Auth UID fields are blank. Enter each judge's display name and UID yourself, then click “Save judge assignments”. You may edit the display names before saving.
 - Rows 1–3 are assigned to Mr. Career Guidance.
 - Rows 4–6 are assigned to Ms. Career Guidance.
 - Click “Save judge assignments”.
@@ -63,13 +63,13 @@ The admin role must exist before signing in to the Admin page.
 - Keep candidate numbers unique within each division.
 - Add “ | DISQUALIFIED” at the end of a line to retain a disqualified candidate in the admin list but exclude them from judging.
 - Click “Save candidate lists”.
-- This saves candidate records as maps keyed by IDs and writes active candidate counts used by database validation. Do this once before testing judge submissions; the existing trial export currently stores candidates as arrays.
+- This saves candidate records as maps keyed by IDs and writes active candidate counts for the admin interface. Do this once before testing judge submissions; the rules expect candidate records under cfg/mr/{candidateId} and cfg/ms/{candidateId}.
 - The save operation warns if the roster changes because all judge sheets for an affected division must be resubmitted.
 - Admin can disqualify, reinstate, or remove candidates from the Candidate status and removal section. These actions clear the affected division's existing submissions so that the next submissions match the roster.
 
 9. CONFIRM CRITERION ASSIGNMENTS
 - In the Admin dashboard, review “Criterion-to-judge assignments”.
-- The default for each award is two criteria assigned to division Judge 1, two to Judge 2, and one to Judge 3.
+- Enter five criteria for each award. The required allocation is two criteria assigned to division Judge 1, two to Judge 2, and one to Judge 3.
 - You may change assignments, but each award must retain the 2 / 2 / 1 distribution.
 - Saving changes clears all existing judge submissions in both divisions so the sheets are scored under one consistent assignment.
 
@@ -104,7 +104,7 @@ Before the event, test with all six judge accounts:
 
 IMPORTANT LIMITATIONS / CONFIGURATION OWNERSHIP
 - Firebase Authentication users must be created manually in the Firebase Console. The static web app does not have server-side Admin SDK privileges and must not create accounts or set arbitrary roles itself.
-- The supplied project ZIP did not include CRITERIA.docx. The criteria and weights were preserved from the constants embedded in the original app.js.
+- Enter the official criteria and weights provided by the event organizers. The blank setup package does not prefill or invent criterion names or weights.
 - Raw judge sheets are private to the administrator and the matching judge. The publicResults path contains only consolidated division standings and Top 5 data; the administrator dashboard clears it while scores are hidden.
 - This workflow does not use Cloud Functions and stays on the Spark plan. Real Firebase sign-in, database-rule simulator, Storage, and GitHub Pages tests require access to your Firebase project and cannot be completed by a local static-code check alone.
 
@@ -118,3 +118,7 @@ cfg/activeCounts/{mr|ms}
 privateSubmissions/{mr|ms}/{judgeUid}
 publicResults/{mr|ms}
 show
+
+
+CLEAN TEST SETUP
+This package contains no sample candidate records, judge UIDs, demo scores, or test fixtures. Enter the six judge names and UIDs, candidate rosters, and all award criteria yourself in the Admin dashboard. The criteria editor provides five blank rows per award; enter names, maximum points (total 100 per award), descriptions, and judge assignments. The tests/ folder has been removed from this deployment package.

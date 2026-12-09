@@ -17,3 +17,7 @@ A judge sees every official criterion for every candidate but can enter scores o
 If the candidate roster or eligibility changes, the affected division's old sheets are cleared and all three judges must submit the revised sheet.
 
 This workflow stays on Firebase Spark. No Cloud Functions or billing upgrade is required. Keep the administrator dashboard signed in and open during judging; if it is closed, the saved judge submissions will be published when the administrator reopens the dashboard.
+
+
+CLEAN TEST SETUP
+This package contains no sample candidate records, judge UIDs, demo scores, or test fixtures. Enter the six judge names and UIDs, candidate rosters, and all award criteria yourself in the Admin dashboard. The criteria editor provides five blank rows per award; enter names, maximum points (total 100 per award), descriptions, and judge assignments. The tests/ folder has been removed from this deployment package.
