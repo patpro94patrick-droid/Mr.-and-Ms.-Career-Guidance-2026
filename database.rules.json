@@ -1,9 +1,10 @@
 {
   "rules": {
     "roles": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": false
+        ".read": "auth != null && (auth.uid === $uid || root.child('roles').child(auth.uid).child('role').val() === 'admin')",
+        ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'"
       }
     },
     "cfg": {
@@ -14,25 +15,31 @@
       ".read": true,
       ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'"
     },
-    "scores": {
-      ".read": true,
-      "$category": {
-        "$contestant": {
-          "$award": {
-            "$judgeIndex": {
-              ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (root.child('roles').child(auth.uid).child('role').val() === 'judge' && (root.child('roles').child(auth.uid).child('judgeIndex').val() + '') === $judgeIndex && !root.child('sub').child($category).child($contestant).child($award).child($judgeIndex).exists()))"
-            }
-          }
-        }
-      }
+    "publicResults": {
+      ".read": "root.child('show').val() !== false || (auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin')",
+      ".write": false
     },
-    "sub": {
-      ".read": true,
-      "$category": {
-        "$contestant": {
-          "$award": {
-            "$judgeIndex": {
-              ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (root.child('roles').child(auth.uid).child('role').val() === 'judge' && (root.child('roles').child(auth.uid).child('judgeIndex').val() + '') === $judgeIndex && !data.exists()))"
+    "privateSubmissions": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",
+      "$division": {
+        ".write": "auth != null && root.child('roles').child(auth.uid).child('role').val() === 'admin'",
+        "$uid": {
+          ".read": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (auth.uid === $uid && root.child('roles').child(auth.uid).child('role').val() === 'judge' && root.child('roles').child(auth.uid).child('division').val() === $division))",
+          ".write": "auth != null && (root.child('roles').child(auth.uid).child('role').val() === 'admin' || (auth.uid === $uid && root.child('roles').child(auth.uid).child('role').val() === 'judge' && root.child('roles').child(auth.uid).child('division').val() === $division && (root.child('cfg').child('judges').child('0').child('uid').val() === auth.uid || root.child('cfg').child('judges').child('1').child('uid').val() === auth.uid || root.child('cfg').child('judges').child('2').child('uid').val() === auth.uid || root.child('cfg').child('judges').child('3').child('uid').val() === auth.uid || root.child('cfg').child('judges').child('4').child('uid').val() === auth.uid || root.child('cfg').child('judges').child('5').child('uid').val() === auth.uid) && !data.exists() && newData.exists()))",
+          ".validate": "($division === 'mr' || $division === 'ms') && newData.hasChildren(['scores','submittedAt'])",
+          "submittedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "scores": {
+            ".validate": "newData.numChildren() > 0 && newData.numChildren() === root.child('cfg').child('activeCounts').child($division).val()",
+            "$candidateId": {
+              ".validate": "root.child('cfg').child($division).child($candidateId).exists() && root.child('cfg').child($division).child($candidateId).child('disqualified').val() !== true && newData.hasChildren(['production','professional'])",
+              "$award": {
+                ".validate": "($award === 'production' || $award === 'professional') && newData.numChildren() === ((root.child('cfg').child('criteria').child($award).child('0').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0) + (root.child('cfg').child('criteria').child($award).child('1').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0) + (root.child('cfg').child('criteria').child($award).child('2').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0) + (root.child('cfg').child('criteria').child($award).child('3').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0) + (root.child('cfg').child('criteria').child($award).child('4').child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() ? 1 : 0))",
+                "$criterion": {
+                  ".validate": "($criterion === '0' || $criterion === '1' || $criterion === '2' || $criterion === '3' || $criterion === '4') && root.child('cfg').child('criteria').child($award).child($criterion).child('judgeIndex').val() === root.child('roles').child($uid).child('divisionJudgeIndex').val() && newData.isNumber() && newData.val() >= 0 && newData.val() <= root.child('cfg').child('criteria').child($award).child($criterion).child('max').val()"
+                }
+              }
             }
           }
         }

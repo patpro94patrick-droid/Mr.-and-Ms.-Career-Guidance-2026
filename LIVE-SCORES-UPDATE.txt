@@ -1,17 +1,19 @@
-LIVE SCORES AND PROVISIONAL RANKINGS UPDATE
+LIVE LEADERBOARDS AND TOP 5
 
-The Admin panel now has an explicit "Live scores and provisional rankings" control.
+- Public standings are separated into Mr. and Ms. divisions.
+- Use the award selector to view Best in Production Number or Best in Professional Wear.
+- Each criterion is assigned to one of the three judges in its division. The default assignment is two criteria to Judge 1, two to Judge 2, and one to Judge 3 for each award.
+- The award leaderboard adds the points contributed by the three judges' assigned criteria. Each award remains out of 100; no criterion is double-counted.
+- Each division has its own Top 5, based on the sum of points across both awards divided by two (maximum 100).
+- A division remains LIVE / PROVISIONAL until all three judges have submitted their complete scoring sheets. It then becomes FINAL.
+- Ties use competition ranking (1, 1, 3). If a tie occurs at the fifth-place cutoff, all tied candidates are included; the finalist count can exceed five.
+- Judges' raw scoring sheets are private to the administrator and the matching judge. The public board displays only consolidated results. Database rules block publicResults reads while scores are hidden.
+- Firebase Cloud Functions rebuild the public leaderboard after a judge submission, candidate roster update, judge assignment update, or criterion assignment update.
+- When the administrator hides scores, Cloud Functions remove the publicResults records. When scores are shown again, the functions rebuild them from the private sheets.
+- Admin can change which judge is assigned to each criterion, but each award must keep the 2 / 2 / 1 distribution. Changing assignments clears both divisions' existing sheets so judges resubmit.
 
-When enabled:
-- The public leaderboard displays scores and rankings as soon as each judge submits.
-- It does not wait for all four judges to finish.
-- Contestants with at least one submitted judge score are ranked using the submitted scores received so far.
-- Contestants with no submitted scores remain unranked until their first score arrives.
-- Positions can change as more judges submit; the public page labels these standings LIVE / PROVISIONAL.
-- Once every active contestant has all judge submissions, the public page labels the results FINAL.
+A judge sees every official criterion for every candidate but can enter scores only for the criteria assigned to that judge. Each judge submits one sheet covering all active candidates and both awards.
 
-When disabled, public score totals and rankings are hidden. The Admin can turn the display back on at any time.
+If the candidate roster or eligibility changes, the affected division's old sheets are cleared and all three judges must submit the revised sheet.
 
-This uses the existing Realtime Database `show` setting and its existing admin-only write permission. No new database path or rules change is required. Firebase's existing realtime listeners update the public page automatically.
-
-To apply: replace the files in the online GitHub repository with this project version and publish the update through the repository's normal deployment process.
+Cloud Functions deployment requires Firebase Blaze (pay-as-you-go) billing. Set a budget alert before deploying. If functions are not deployed, the private sheets remain protected but public live results will not update.

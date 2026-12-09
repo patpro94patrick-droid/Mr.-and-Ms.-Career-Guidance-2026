@@ -42,3 +42,46 @@ table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;color:
 .overall-card{margin:0 0 24px;padding:clamp(17px,3vw,27px);border:1px solid #e5d8b8;border-top:4px solid var(--gold);border-radius:20px;background:linear-gradient(125deg,#fff 0%,#fffdf8 100%);box-shadow:var(--shadow)}
 .overall-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:17px}.overall-kicker{display:block;margin-bottom:5px;color:#a47a22;font-size:10px;font-weight:800;letter-spacing:.16em}.overall-head h2{font-size:clamp(22px,3vw,30px)}.overall-head p{max-width:68ch;margin:7px 0 0;color:var(--mute);font-size:13px}.overall-total{flex:none;display:grid;place-items:center;width:74px;height:74px;border:1px solid #e8d5a7;border-radius:50%;background:#fff8e8;color:#9a7225;font:800 21px var(--body)}.overall-total small{margin-top:-19px;font:800 8px var(--body);letter-spacing:.1em}.overall-table-wrap{width:100%;overflow-x:auto}.overall-table{min-width:570px}.overall-table td{vertical-align:middle}.overall-person{display:flex;align-items:center;gap:9px}.overall-person .av{width:34px;height:34px;font-size:11px}.overall-person b{color:#253653}.overall-no{display:block;margin:2px 0 0 43px;color:#8792a3;font-size:10px}.overall-rank{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#eef2f7;color:#53647c;font-weight:800}.overall-rank.rank-1{background:#fff0c7;color:#986d13}.overall-rank.rank-2{background:#edf0f4;color:#627083}.overall-rank.rank-3{background:#f8e9df;color:#a66c45}.division-pill,.overall-status{display:inline-flex;padding:4px 9px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:.06em}.division-pill.mr{background:#edf3fc;color:#285da8}.division-pill.ms{background:#faeef4;color:#a64d7d}.overall-score{color:#233957;font-size:16px;font-variant-numeric:tabular-nums}.overall-score small{color:#8993a2;font-size:11px;font-weight:500}.overall-meter{width:100%;max-width:150px;height:5px;margin-top:5px;overflow:hidden;border-radius:99px;background:#e8edf4}.overall-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e7c56f,#b78931)}.overall-status.final{background:#eaf7ef;color:#16865b}.overall-status.provisional{background:#fff6e5;color:#a47721}.overall-footnote{margin:13px 0 0;color:#7b8798;font-size:11px}
 @media(max-width:620px){.overall-head{align-items:flex-start}.overall-total{width:62px;height:62px;font-size:18px}.overall-head p{font-size:12px}}
+
+
+/* Six-judge scoring sheet and separate division rankings */
+.cat:not(.active){display:block}
+.score-candidate{margin:18px 0;padding:clamp(16px,2.5vw,25px);border-top:3px solid var(--a,var(--gold))}
+.score-candidate .who{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.score-candidate .who h2{font-size:clamp(19px,2.5vw,25px)}
+.award-sheet{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.award-sheet h3{margin-bottom:12px}
+.criteria-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.criteria-grid .crit{min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.criteria-grid .crit label{display:block;font-weight:700;color:var(--ink);font-size:13px}
+.criteria-grid .crit input{margin-top:8px}
+.criteria-grid .tot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:10px;background:var(--gold-soft);font-weight:700}
+.sheet-status{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:82px;z-index:5}
+.submit-dock{position:sticky;bottom:10px;z-index:8;margin:22px 0;padding:16px;border:1px solid #e8d8b4;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 12px 35px rgba(20,36,61,.16);backdrop-filter:blur(10px)}
+.submit-dock button{width:100%;font-size:15px;letter-spacing:.04em}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.overall-card{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2)}
+.overall-card h3{margin-bottom:6px}
+.overall-card .row{padding:9px 0;border-bottom:1px solid var(--line)}
+.admin-person{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.admin-person .person-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-person input[type=file]{max-width:170px;font-size:11px}
+.status-active{color:var(--ok);font-size:11px;font-weight:800;letter-spacing:.08em}
+.status-dq{color:var(--bad);font-size:11px;font-weight:800;letter-spacing:.08em}
+.disqualified{opacity:.7}
+.score-setting{margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{background:var(--surface-2);font-weight:700}
+@media(max-width:700px){
+ .criteria-grid{grid-template-columns:1fr}
+ .criteria-grid .tot{grid-column:auto}
+ .sheet-status{top:70px;align-items:flex-start;flex-direction:column}
+ .admin-person{align-items:flex-start;flex-direction:column}
+ .admin-person .person-actions{width:100%}
+ .cols{grid-template-columns:1fr}
+}
+
+.table-scroll{max-width:100%;overflow-x:auto;margin:12px 0}.table-scroll table{min-width:760px}
+
+.assigned-criterion{margin-top:8px;background:#f1f3f6!important;color:#718096!important;font-size:12px;text-align:center}

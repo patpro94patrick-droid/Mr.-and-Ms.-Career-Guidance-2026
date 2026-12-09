@@ -1,64 +1,84 @@
-MR. AND MS. CAREER GUIDANCE — UPDATED FIREBASE VERSION
+MR. AND MS. CAREER GUIDANCE 2026 — SIX-JUDGE SCORING SYSTEM
 
-This update adds four independent scoring configurations:
-1. Mr. Career Guidance — Best in Production Number
-2. Mr. Career Guidance — Best in Professional Wear
-3. Ms. Career Guidance — Best in Production Number
-4. Ms. Career Guidance — Best in Professional Wear
+This package updates the supplied static Firebase web app while retaining its existing visual theme, header/navigation, font treatment, background animation files, candidate lists, profile-photo support, and two official award criteria sets.
 
-Each configuration uses the official criteria and descriptions from CRITERIA.docx. Both awards total 100 points:
+NEW JUDGING STRUCTURE
+- One administrator account.
+- Six individual judge accounts.
+- Judges 1–3 are permanently assigned to Mr. Career Guidance.
+- Judges 4–6 are permanently assigned to Ms. Career Guidance.
+- A judge sees only the candidate roster for their assigned division.
+- Each judge scores every active candidate in both award categories in one scoring sheet. All five criteria are visible, but only the criteria assigned to that judge are editable.
+- Each judge submits the entire sheet once using SUBMIT ALL SCORES.
+- The browser saves an unfinished draft locally on that device. A submitted sheet is stored in Firebase and locked.
+- Only the administrator can reopen a submitted sheet.
 
-BEST IN PRODUCTION NUMBER
-- Dance Performance and Execution — 30 points
-- Stage Presence and Projection — 25 points
-- Candidate Introduction and Delivery — 20 points
-- Deportment and Bearing — 15 points
-- Overall Presentation — 10 points
+OFFICIAL CRITERIA PRESERVED FROM THE EXISTING app.js
+BEST IN PRODUCTION NUMBER — 100 POINTS
+- Dance Performance and Execution — 30
+- Stage Presence and Projection — 25
+- Candidate Introduction and Delivery — 20
+- Deportment and Bearing — 15
+- Overall Presentation — 10
 
-BEST IN PROFESSIONAL WEAR
-- Accuracy and Relevance of Profession — 25 points
-- Costume and Professional Attire — 25 points
-- Props and Accessories — 15 points
-- Creativity and Presentation — 20 points
-- Bearing, Confidence, and Deportment — 15 points
+BEST IN PROFESSIONAL WEAR — 100 POINTS
+- Accuracy and Relevance of Profession — 25
+- Costume and Professional Attire — 25
+- Props and Accessories — 15
+- Creativity and Presentation — 20
+- Bearing, Confidence, and Deportment — 15
 
-The administrator can choose the criterion, its assigned judge, and its maximum points in each configuration. The official point values are preselected and can be adjusted from the dropdown. Each award configuration must assign exactly two criteria to Judge 1 and one criterion each to Judges 2, 3, and 4. Judges see the descriptions and only their assigned criteria. Scores and submissions are stored independently by contestant, award, and judge.
+The source ZIP did not contain the CRITERIA.docx referenced by its old README. The criteria above were taken from the constants embedded in the supplied app.js. No replacement criteria were invented. The original four-judge assignment model distributed five criteria as 2 / 1 / 1 / 1. To preserve its additive 100-point calculation with three judges per division, the default assignment is 2 / 2 / 1. The administrator can reassign criteria, but each award must retain exactly two criteria for Judge 1, two for Judge 2, and one for Judge 3.
 
-The administrator can add contestants, upload or replace profile photos (PNG/JPG/WEBP/GIF, max 5 MB), disqualify/reinstate contestants, and permanently remove contestants and their scoring records. Document upload and attachment features have been removed.
+TALLY METHODOLOGY
+- Each judge scores both 100-point awards for every active candidate in their division.
+- The award leaderboard adds the points awarded across the three judges' assigned criteria (maximum 100). Each criterion is assigned to exactly one judge, so no criterion is double-counted.
+- The division Top 5 is calculated separately for Mr. and Ms. using the combined points across both awards divided by two (maximum 100).
+- Standings are provisional until all three judges in that division have submitted their complete sheet. They then become final.
+- Ties use competition ranking: 1, 1, 3. If a tie occurs at the fifth-place cutoff, all candidates tied at that cutoff are included so no tied candidate is silently excluded; the finalist count may therefore exceed five.
+- The two division leaderboards and Top 5 selections never combine candidates across divisions.
+
+FIREBASE DATA STRUCTURE
+- roles/{uid}: { role: "admin" } or { role: "judge", division: "mr"|"ms", judgeIndex: 0..5, divisionJudgeIndex: 0..2 }
+- cfg/judges: six judge display names, UIDs, and division assignments
+- cfg/mr and cfg/ms: candidate maps keyed by candidate ID (e.g. c1)
+- cfg/criteria: official criterion names, descriptions, maximum points, and division-local judge assignment
+- cfg/activeCounts/{mr|ms}: number of eligible candidates in each division
+- privateSubmissions/{division}/{judgeUid}: one complete scoring sheet; readable only by the administrator and that judge
+- publicResults/{division}: sanitized aggregate leaderboard and Top 5 data written by Cloud Functions
+- show: public display visibility toggle; Cloud Functions remove publicResults while scores are hidden. Rules permit publicResults reads only while scores are shown (admins retain access).
+
+SECURITY NOTES
+- A judge can create only their own first submission and only under their assigned division.
+- A submitted sheet cannot be edited by that judge. The administrator can reopen it by removing that judge's submission node.
+- Realtime Database rules validate division, account ownership, one-time submission, all active candidate entries, both award categories, the assigned criteria for that judge, numeric values, and criterion maximums.
+- Candidate roster or eligibility changes clear the affected division's submissions because every sheet must cover the same active candidate list. The administrator is warned before roster edits; disqualification and removal explicitly clear that division's submissions.
+- The public leaderboard reads only sanitized publicResults. Raw privateSubmissions are readable only by the administrator and the matching judge. A deployed Cloud Function rebuilds publicResults from privateSubmissions and removes publicResults while the admin hides scores.
+- Firebase client configuration is not a secret. Never place account passwords or service-account keys in this project.
+
+ACCOUNT CREATION LIMITATION
+The static browser app does not create Firebase Authentication users. Create the six judge users and the admin user in Firebase Authentication (Email/Password), then use the Admin page to save the six judge UIDs and assign their divisions. Admin account role is assigned once in Realtime Database by the project owner. Deploy the included Cloud Functions to publish publicResults while keeping raw judge sheets private; Functions require the Firebase Blaze plan.
 
 FILES
-- index.html: app page and Firebase SDKs
-- app.js: Firebase login, admin settings, judge scoring, and public leaderboard
-- styles.css / animations.css: visual styling and animations
-- firebase-config.js: existing Firebase Web App configuration (preserved from the supplied project)
-- database.rules.json: Realtime Database security rules for the new scoring data structure
-- storage.rules: profile-photo-only Storage rules
-- SETUP-INSTRUCTIONS.txt: deployment and role setup
-- CRITERIA.docx: source document for official judging criteria and point allocations (included as a reference)
-
-IMPORTANT
-The previous app used a single shared criteria list and stored scores under scores/{category}/{contestant}/{judgeIndex}. The updated app stores scores under scores/{category}/{contestant}/{award}/{judgeIndex} and submissions under sub/{category}/{contestant}/{award}/{judgeIndex}. The old score records are not automatically converted because the previous criteria do not map safely to the two new award categories. Keep a backup of your Firebase Realtime Database before applying the update.
-
-DEPLOY
-1. Keep firebase-config.js in the project root; it contains the Firebase project configuration from the supplied project.
-2. Upload/replace the project files in the root of your GitHub repository.
-3. Confirm Firebase Authentication Email/Password is enabled and the administrator + four judge accounts exist.
-4. Follow SETUP-INSTRUCTIONS.txt to check the /roles/{UID} records for all five accounts.
-5. Publish database.rules.json in Firebase Realtime Database > Rules.
-6. Publish storage.rules in Firebase Storage > Rules.
-7. Open the GitHub Pages URL, sign in as administrator, and save the scoring configuration once. This creates/saves the four award configurations.
-8. Test scoring with each judge account before the event.
+- index.html: app shell and Firebase SDK imports
+- app.js: six-judge scoring, account routing, leaderboards, Top 5, candidate/admin controls
+- functions/index.js: trusted score consolidation and public leaderboard publisher
+- functions/package.json, firebase.json, .firebaserc: Firebase Functions deployment configuration
+- tests/: local smoke tests for the app scoring logic and aggregate publisher
+- TEST-REPORT.txt: verified checks and unverified live Firebase tests
+- .gitignore: excludes generated Firebase and Node dependency folders
+- styles.css / animations.css: retained theme plus responsive scoring-sheet styling
+- firebase-config.js: existing Firebase Web App configuration
+- database.rules.json: updated Realtime Database rules
+- storage.rules: profile-photo upload rules
+- SETUP-INSTRUCTIONS.txt: complete Firebase setup
+- GITHUB-SETUP.txt: deployment steps
+- LIVE-SCORES-UPDATE.txt: leaderboard behavior and operational notes
 
 ROUTES
 - Public leaderboard: #/
 - Judge sign-in: #/judge
 - Admin sign-in: #/admin
 
-The public leaderboard has an award selector so Production Number and Professional Wear standings are displayed separately.
-
-LEADERBOARD TALLY UPDATE
-- The public leaderboard now adds the actual points submitted by judges and compares them against the full configured criteria total, rather than normalizing only against the judges who have submitted so far.
-- Rankings update provisionally as scores arrive and are marked FINAL when all four judges have submitted.
-- If the administrator selects Hide scores, public totals and rankings are intentionally hidden; select Show scores in the Admin panel to display them.
-IMPORTANT JUDGE PERMISSION FIX
-The database.rules.json in this package compares the judgeIndex as a string because Firebase Realtime Database path keys are strings. Keep judgeIndex values in roles as the numbers 0, 1, 2, and 3 as documented; do not change them to one-based indexes. Publish this updated rules file in Realtime Database > Rules.
+BACKUP AND MIGRATION
+Back up the Realtime Database before deploying. The old project used four judge indexes and per-candidate score/submission nodes. The new project uses six division-specific judge roles and one submission node per judge. Old score records are not automatically converted because their four-judge criterion assignments do not map safely to the new three-judge-per-division scoring method. Keep the backup for historical reference.

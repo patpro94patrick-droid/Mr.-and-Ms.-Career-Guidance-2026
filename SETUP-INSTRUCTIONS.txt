@@ -1,62 +1,128 @@
-FIREBASE SETUP — UPDATED SCORING SYSTEM
+FIREBASE SETUP — MR. AND MS. CAREER GUIDANCE 2026
 
-1. Firebase Authentication
-- Enable Email/Password sign-in.
-- Create one administrator account and four judge accounts.
+IMPORTANT: Back up the existing Realtime Database before making changes. This update changes the scoring data model.
 
-2. Assign account roles in Realtime Database
-Create these records manually in Firebase Realtime Database. Replace each UID with the corresponding Firebase Authentication user UID.
+1. AUTHENTICATION
+- Open Firebase Console > Authentication > Sign-in method.
+- Enable Email/Password.
+- Create one admin user and six individual judge users.
+- Use a unique email and password for every account.
+- Do not put passwords in this project, GitHub, or Realtime Database.
 
+2. GET THE AUTHENTICATION UIDS
+- Open Authentication > Users.
+- Copy the UID for the admin and each judge.
+- The six judges must be individual Firebase Authentication users.
+
+3. ASSIGN THE ADMIN ROLE
+In Realtime Database > Data, create:
 roles
   ADMIN_UID
     role: "admin"
-  JUDGE_1_UID
+
+Replace ADMIN_UID with the admin user's exact Firebase Auth UID.
+The admin role must exist before signing in to the Admin page.
+
+4. DEPLOY THE PROJECT FILES
+- Keep index.html, app.js, styles.css, animations.css, firebase-config.js, database.rules.json, storage.rules, firebase.json, .firebaserc, and the functions folder together in the same folder.
+- Confirm firebase-config.js contains the correct Firebase Web App configuration for this project.
+- Deploy the folder to GitHub Pages (see GITHUB-SETUP.txt).
+
+5. PUBLISH SECURITY RULES
+- Open Firebase Realtime Database > Rules.
+- Replace the rules with database.rules.json and publish.
+- Open Firebase Storage > Rules.
+- Publish storage.rules.
+- Public visitors can read only the sanitized publicResults path. Raw privateSubmissions are readable only by the administrator and the matching judge. Judges can write only their own first submission in their assigned division.
+
+6. DEPLOY THE SECURE SCORE-PUBLISHING CLOUD FUNCTIONS
+- Cloud Functions are required so judges cannot read other judges' raw sheets while the public leaderboard still updates live.
+- Firebase Cloud Functions deployment requires the Firebase project to use the Blaze (pay-as-you-go) plan. Set a billing budget alert before deploying.
+- Install Node.js 20 and the Firebase CLI on your computer.
+- From the project root, run:
+  firebase login
+  firebase use career-guidance-leaderboard
+  cd functions
+  npm install
+  cd ..
+  firebase deploy --only functions
+- The functions recalculate sanitized division leaderboards when a judge submits, a candidate roster changes, judge assignments change, or criterion assignments change. When the admin hides scores, the functions remove public leaderboard data; showing scores rebuilds it.
+- Do not skip this step. Without the functions deployed, private submissions remain protected but the public live leaderboard will not refresh.
+
+7. INITIALIZE JUDGE ACCOUNTS IN THE ADMIN PAGE
+- Open the deployed site and go to #/admin.
+- Sign in using the admin account.
+- In “Six judge accounts”, enter the display name and exact Firebase Auth UID for each row.
+- Rows 1–3 are assigned to Mr. Career Guidance.
+- Rows 4–6 are assigned to Ms. Career Guidance.
+- Click “Save judge assignments”.
+- The app writes each judge's role record:
+  roles/JUDGE_UID
     role: "judge"
-    judgeIndex: 0
-  JUDGE_2_UID
-    role: "judge"
-    judgeIndex: 1
-  JUDGE_3_UID
-    role: "judge"
-    judgeIndex: 2
-  JUDGE_4_UID
-    role: "judge"
-    judgeIndex: 3
+    division: "mr" or "ms"
+    judgeIndex: 0, 1, 2, 3, 4, or 5
+    divisionJudgeIndex: 0, 1, or 2
+- Do not reuse a UID for more than one judge.
 
-Judge index is zero-based. Do not change the order unless the judge accounts are intentionally reassigned.
+8. SAVE CANDIDATE ROSTERS
+- Enter each division's active candidates as one per line:
+  1 | Candidate Full Name
+  2 | Candidate Full Name
+- Keep candidate numbers unique within each division.
+- Add “ | DISQUALIFIED” at the end of a line to retain a disqualified candidate in the admin list but exclude them from judging.
+- Click “Save candidate lists”.
+- This saves candidate records as maps keyed by IDs and writes active candidate counts used by database validation.
+- The save operation warns if the roster changes because all judge sheets for an affected division must be resubmitted.
+- Admin can disqualify, reinstate, or remove candidates from the Candidate status and removal section. These actions clear the affected division's existing submissions so that the next submissions match the roster.
 
-3. Publish Realtime Database rules
-- Open Realtime Database > Rules.
-- Replace the rules with the contents of database.rules.json.
-- Publish the rules.
+9. CONFIRM CRITERION ASSIGNMENTS
+- In the Admin dashboard, review “Criterion-to-judge assignments”.
+- The default for each award is two criteria assigned to division Judge 1, two to Judge 2, and one to Judge 3.
+- You may change assignments, but each award must retain the 2 / 2 / 1 distribution.
+- Saving changes clears all existing judge submissions in both divisions so the sheets are scored under one consistent assignment.
 
-4. Publish Storage rules
-- Open Storage > Rules.
-- Replace the rules with the contents of storage.rules.
-- Publish the rules.
+10. JUDGE WORKFLOW
+- Judges sign in at #/judge.
+- A Mr. judge sees only Mr. candidates; an Ms. judge sees only Ms. candidates.
+- Each judge enters their assigned criteria for both awards for every active candidate. All five criteria are visible; fields assigned to the other two judges are read-only.
+- The default allocation is two criteria for Judge 1, two for Judge 2, and one for Judge 3 in each award. Admin can change assignments, but must keep that 2 / 2 / 1 distribution. All entered scores must be numeric and between zero and the criterion maximum.
+- The browser keeps an unfinished draft in local browser storage on that device.
+- The single SUBMIT ALL SCORES button is enabled only when every score is complete and valid.
+- Submission is one Firebase write for the entire judge sheet. The judge cannot edit it afterward.
+- If the connection is interrupted before submission, the local draft remains on that browser/device. The judge should reconnect and submit.
 
-5. Configure the app
-- Keep firebase-config.js in the same folder as index.html.
-- Deploy the folder to GitHub Pages.
-- Open #/admin and sign in as the administrator.
-- If the database has no cfg record, click Create default setup.
-- The four independent scoring cards are prefilled with the official criteria, descriptions, and point values from CRITERIA.docx (each award totals 100 points). Review the criteria and maximum-point dropdowns. Each card must assign exactly two criteria to Judge 1 and one criterion each to Judges 2, 3, and 4.
-- Save setup.
-- Add contestants and optionally upload profile photos.
+11. ADMIN MONITORING
+- Admin can monitor the six submission statuses.
+- Click “Reopen sheet” to remove a judge's complete submission and allow that judge to submit again.
+- Reopening is division- and judge-specific.
+- The public leaderboard can be hidden or shown from the Admin page.
+- Candidate roster or eligibility changes clear the entire affected division's submissions. Inform judges before making those changes.
 
-6. Test
-- Sign in with each judge account.
-- Select an award and contestant category.
-- Confirm the judge sees only their assigned criteria.
-- Submit a test score and confirm it appears in the matching award leaderboard.
-- Use the admin submission table to unlock a test submission if needed.
+12. TESTING
+Before the event, test with all six judge accounts:
+- Confirm each judge sees only their assigned division.
+- Confirm all candidates and both awards appear on the one scoring sheet.
+- Leave one score blank and confirm SUBMIT ALL SCORES remains disabled.
+- Enter a negative score or a score above the maximum and confirm it cannot be submitted.
+- Submit a complete sheet and confirm the judge is locked.
+- Try to write to the other division or another judge's submission using the Firebase Rules Simulator; the write must be denied.
+- Confirm the Mr. and Ms. boards and Top 5 update independently.
+- Confirm ties use competition ranking (1, 1, 3).
+- Confirm the administrator can reopen a sheet.
 
-DATA STRUCTURE
-- Criteria: cfg/scoring/{mr|ms}/{production|professional}
-- Scores: scores/{mr|ms}/{contestantId}/{production|professional}/{judgeIndex}
-- Submissions: sub/{mr|ms}/{contestantId}/{production|professional}/{judgeIndex}
+IMPORTANT LIMITATIONS / CONFIGURATION OWNERSHIP
+- Firebase Authentication users must be created manually in the Firebase Console. The static web app does not have server-side Admin SDK privileges and must not create accounts or set arbitrary roles itself.
+- The supplied project ZIP did not include CRITERIA.docx. The criteria and weights were preserved from the constants embedded in the original app.js.
+- Raw judge sheets are private to the administrator and the matching judge. The publicResults path contains only consolidated division standings and Top 5 data; Cloud Functions clear it while scores are hidden.
+- Cloud Functions deployment requires Blaze billing. Real Firebase sign-in, database-rule simulator, Storage, Functions deployment, and GitHub Pages tests require access to your Firebase project and cannot be completed by a local static-code check alone.
 
-BACKUP NOTE
-Back up the existing Realtime Database before deploying. The older score structure is not migrated automatically; it remains in the database but is not displayed in the new award-specific leaderboards.
-IMPORTANT JUDGE PERMISSION FIX
-The database.rules.json in this package compares the judgeIndex as a string because Firebase Realtime Database path keys are strings. Keep judgeIndex values in roles as the numbers 0, 1, 2, and 3 as documented; do not change them to one-based indexes. Publish this updated rules file in Realtime Database > Rules.
+DATA PATHS
+roles/{uid}
+cfg/judges
+cfg/mr/{candidateId}
+cfg/ms/{candidateId}
+cfg/criteria/{production|professional}/{0..4} (includes judgeIndex)
+cfg/activeCounts/{mr|ms}
+privateSubmissions/{mr|ms}/{judgeUid}
+publicResults/{mr|ms}
+show
