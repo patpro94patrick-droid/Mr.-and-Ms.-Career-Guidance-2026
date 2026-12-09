@@ -569,29 +569,3 @@ h1,h2,h3,h4,#app h1,#app h2,#app h3,#app h4{
   background:radial-gradient(circle,#fff 0 8%,#FFF6E8 20%,var(--palette-yellow) 38%,rgba(232,111,100,.38) 60%,transparent 72%)!important;
   box-shadow:0 0 45px 22px rgba(222,194,110,.8)!important;
 }
-
-
-/* Official Manolo Fortich National High School seal */
-.brand{gap:13px!important;min-width:0}
-.brand img{
-  display:block;
-  width:54px;height:54px;
-  flex:0 0 54px;
-  object-fit:contain;
-  border-radius:50%;
-  background:#fff;
-  padding:2px;
-  border:2px solid rgba(222,194,110,.82);
-  box-shadow:0 0 0 3px rgba(75,60,84,.52),0 5px 18px rgba(0,0,0,.25);
-}
-.brand span{
-  color:var(--palette-yellow)!important;
-  font-family:var(--display,serif);
-  font-weight:800;
-  letter-spacing:.035em;
-  text-shadow:0 2px 16px rgba(222,194,110,.2);
-}
-@media(max-width:620px){
-  .brand img{width:46px;height:46px;flex-basis:46px}
-  .brand{gap:10px!important}
-}
