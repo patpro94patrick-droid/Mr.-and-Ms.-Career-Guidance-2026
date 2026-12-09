@@ -1,0 +1,20 @@
+MR. AND MS. CAREER GUIDANCE SEARCH 2026 — UPDATE NOTES
+
+PUBLIC LEADERBOARD
+1. Mr. and Ms. division Top 5 cards now appear first at the top of the page.
+2. The award-category dropdown appears immediately below the Top 5 cards.
+3. The selected award's separate Mr. and Ms. rankings appear below the dropdown.
+4. The existing award scoring, Combined Score, and Top 5 calculations are preserved.
+
+ADMIN BACKUP EXPORT
+The Admin Dashboard now includes “Download Complete Scores (.xlsx)”. The workbook contains:
+- Division Summary: each contestant's division, number, name, section, award totals, combined score, rank, judge count, and final/provisional status.
+- All Criterion Scores: one row for every contestant and criterion, including award, criterion maximum, assigned judge, judge UID, awarded score, submission status, and submission date.
+- Judge Submissions: all six judge positions, names, UIDs, status, and submitted timestamp.
+- Criteria and Assignments: both divisions' criteria, descriptions, maximum points, assigned judge position, and judge name.
+
+IMPORTANT
+- Export is available only to an authenticated administrator.
+- Export includes saved scores currently available in Realtime Database. It cannot recover scores that were never submitted or saved.
+- The XLSX library is loaded from jsDelivr, so the admin device needs internet access when generating the workbook.
+- Keep the existing Firebase configuration and database rules. This update does not require a database reset or a rules change.
