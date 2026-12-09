@@ -122,3 +122,12 @@ show
 
 CLEAN TEST SETUP
 This package contains no sample candidate records, judge UIDs, demo scores, or test fixtures. Enter the six judge names and UIDs, candidate rosters, and all award criteria yourself in the Admin dashboard. The criteria editor provides five blank rows per award; enter names, maximum points (total 100 per award), descriptions, and judge assignments. The tests/ folder has been removed from this deployment package.
+
+
+CANDIDATE REGISTRATION (UPDATED)
+1. Sign in using the administrator account and open Admin.
+2. Use the “Add a contestant” form. Choose Mr. or Ms., enter the contestant number, full name, and section.
+3. Optionally select a PNG portrait (maximum 5 MB), then click Add contestant.
+4. Candidate records are stored under cfg/mr or cfg/ms. The photo is uploaded to Firebase Storage and its download URL is saved in the candidate record.
+5. Publish storage.rules in Firebase Console → Storage → Rules. The website also needs Firebase Storage enabled for the configured project.
+6. Adding a contestant clears that division’s existing judge submissions because every judge scores the complete active roster; judges must submit updated sheets.

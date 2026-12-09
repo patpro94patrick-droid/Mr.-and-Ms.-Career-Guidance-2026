@@ -110,3 +110,9 @@ th{background:var(--surface-2);font-weight:700}
  .scoring-candidates-grid .criteria-grid{grid-template-columns:1fr;}
  .scoring-candidates-grid .criteria-grid .tot{grid-column:auto;}
 }
+
+/* Candidate registration and PNG portraits */
+.candidate-entry .score-setting{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:end}
+.candidate-thumb{width:58px;height:58px;object-fit:cover;border-radius:10px;border:1px solid var(--gold);margin-right:12px;vertical-align:middle}
+.admin-person .person-info{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.candidate-entry input[type=file]{max-width:100%}
